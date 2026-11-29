@@ -20,7 +20,7 @@ import { errorMessage, fieldErrors } from "../../../services/api";
 import PasswordField from "../../../shared/components/PasswordField";
 import { homePathFor, ROLES } from "../../../shared/utils/roles";
 import { collectErrors, required, validateEmail, validateNewPassword } from "../../../shared/utils/validation";
-import { colors } from "../../../theme";
+import { brand } from "../../../theme";
 import AuthLayout from "../components/AuthLayout";
 
 const ROLE_CHOICES = [
@@ -81,7 +81,7 @@ export default function RegisterPage() {
               value={form.role}
               onChange={(_e, value) => value && setForm((f) => ({ ...f, role: value }))}
               aria-labelledby="role-label"
-              sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.5 }}
+              sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.5, bgcolor: "transparent", p: 0 }}
             >
               {ROLE_CHOICES.map((choice) => (
                 <ToggleButton
@@ -91,18 +91,17 @@ export default function RegisterPage() {
                     display: "block",
                     textAlign: "left",
                     p: 1.75,
-                    border: `1px solid ${colors.line} !important`,
-                    borderRadius: "10px !important",
+                    "&&&&": { borderRadius: "14px", border: "1px solid", borderColor: "ev.border" }, // cards, not the theme's pills
                     color: "text.primary",
                     "&.Mui-selected": {
-                      bgcolor: "rgba(227,162,26,.12)",
-                      borderColor: `${colors.marigold} !important`,
-                      boxShadow: `inset 0 0 0 1px ${colors.marigold}`,
+                      bgcolor: "ev.orangeTint",
+                      "&&&&": { borderColor: brand.orange600 },
+                      boxShadow: `inset 0 0 0 1px ${brand.orange600}`,
                     },
                   }}
                 >
-                  <Box sx={{ color: colors.indigo, mb: 0.5 }}>{choice.icon}</Box>
-                  <Typography fontWeight={600}>{choice.title}</Typography>
+                  <Box sx={{ color: brand.orange600, mb: 0.5 }}>{choice.icon}</Box>
+                  <Typography fontWeight={600} sx={{ color: "ev.ink" }}>{choice.title}</Typography>
                   <Typography variant="body2" color="text.secondary">{choice.body}</Typography>
                 </ToggleButton>
               ))}
@@ -118,7 +117,7 @@ export default function RegisterPage() {
           <PasswordField label="Password" autoComplete="new-password" value={form.password} onChange={update("password")}
             error={!!errors.password} helperText={errors.password || "At least 8 characters, with a number or symbol."} />
 
-          <Button type="submit" variant="contained" color="secondary" size="large" disabled={submitting}>
+          <Button type="submit" variant="contained" size="large" disabled={submitting}>
             {submitting ? "Creating account…" : "Create account"}
           </Button>
           <Typography color="text.secondary" textAlign="center">

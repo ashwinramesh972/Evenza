@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
           <PasswordField label="Confirm new password" autoComplete="new-password" value={form.confirm}
             onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
             error={!!errors.confirm} helperText={errors.confirm} />
-          <Button type="submit" variant="contained" color="secondary" size="large" disabled={submitting}>
+          <Button type="submit" variant="contained" size="large" disabled={submitting}>
             {submitting ? "Saving…" : "Set new password"}
           </Button>
         </Stack>

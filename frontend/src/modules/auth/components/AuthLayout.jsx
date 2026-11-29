@@ -1,73 +1,40 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Card, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 
 import Logo from "../../../components/Logo";
-import { colors } from "../../../theme";
+import { brand } from "../../../theme";
 
 /*
- * Split screen. The left panel is the one bold element in the app: an event
- * ticket with a perforated tear line. Hidden on small screens.
+ * Grey canvas. Left: an orange panel with a white event ticket (notches + tear line).
+ * Right: the form in a white card. The panel hides on small screens.
  */
 
-// tear line: notches cut into both edges + a dashed line between them
 const NOTCH = 14;
-const tearLine = {
-  position: "relative",
-  height: NOTCH * 2,
-  mx: `-${NOTCH}px`,
-  "&::before, &::after": {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    width: NOTCH * 2,
-    height: NOTCH * 2,
-    borderRadius: "50%",
-    bgcolor: colors.indigo,
-  },
-  "&::before": { left: 0 },
-  "&::after": { right: 0 },
-};
-const dashes = {
-  position: "absolute",
-  top: "50%",
-  left: NOTCH * 2 + 6,
-  right: NOTCH * 2 + 6,
-  borderTop: `2px dashed ${colors.line}`,
-};
 
 function Ticket() {
   return (
-    <Box
-      sx={{
-        width: 340,
-        bgcolor: colors.paper,
-        color: colors.ink,
-        borderRadius: 4,
-        transform: "rotate(-3deg)",
-        boxShadow: "0 30px 60px -20px rgba(0,0,0,.45)",
-      }}
-      aria-hidden="true"
-    >
+    <Box aria-hidden="true" sx={{ width: 340, bgcolor: "#fff", color: "#111318", borderRadius: "22px", transform: "rotate(-3deg)",
+      boxShadow: "0 30px 60px -24px rgba(80,30,0,.45)" }}>
       <Box sx={{ p: 3.5, pb: 2.5 }}>
-        <Typography sx={{ color: colors.muted, fontSize: 14 }}>Sat, 14 Dec · 6:30 pm</Typography>
-        <Typography variant="h3" sx={{ mt: 1, mb: 0.5, color: colors.indigo, lineHeight: 1 }}>
+        <Typography sx={{ color: "#6E727D", fontSize: 13 }}>Sat, 14 Dec · 6:30 pm</Typography>
+        <Typography sx={{ mt: 1, mb: 0.5, fontSize: 30, fontWeight: 600, lineHeight: 1.05, letterSpacing: "-0.02em" }}>
           Fort Kochi Jazz Night
         </Typography>
-        <Typography sx={{ color: colors.muted }}>Kashi Art Café, Kochi</Typography>
+        <Typography sx={{ color: "#6E727D" }}>Kashi Art Café, Kochi</Typography>
       </Box>
-
-      <Box sx={tearLine}>
-        <Box sx={dashes} />
+      <Box sx={{ position: "relative", height: NOTCH * 2, mx: `-${NOTCH}px`,
+        "&::before, &::after": { content: '""', position: "absolute", top: 0, width: NOTCH * 2, height: NOTCH * 2, borderRadius: "50%", bgcolor: brand.orange600 },
+        "&::before": { left: 0 }, "&::after": { right: 0 } }}>
+        <Box sx={{ position: "absolute", top: "50%", left: NOTCH * 2 + 6, right: NOTCH * 2 + 6, borderTop: "2px dashed #E3E5EA" }} />
       </Box>
-
       <Box sx={{ p: 3.5, pt: 2, display: "flex", justifyContent: "space-between", alignItems: "end" }}>
         <Box>
-          <Typography sx={{ fontSize: 13, color: colors.muted }}>Admits</Typography>
-          <Typography variant="h5">1 guest</Typography>
+          <Typography sx={{ fontSize: 12, color: "#6E727D" }}>Admits</Typography>
+          <Typography sx={{ fontSize: 18, fontWeight: 600 }}>1 guest</Typography>
         </Box>
         <Box sx={{ textAlign: "right" }}>
-          <Typography sx={{ fontSize: 13, color: colors.muted }}>Seat</Typography>
-          <Typography variant="h5">Waitlist #3</Typography>
+          <Typography sx={{ fontSize: 12, color: "#6E727D" }}>Ticket</Typography>
+          <Typography sx={{ fontSize: 18, fontWeight: 500, fontFamily: '"Geist Mono", monospace' }}>K7Q-2XM</Typography>
         </Box>
       </Box>
     </Box>
@@ -76,34 +43,32 @@ function Ticket() {
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <Box sx={{ minHeight: "100vh", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
-      <Box
-        sx={{
-          display: { xs: "none", md: "flex" },
-          flexDirection: "column",
-          justifyContent: "space-between",
-          bgcolor: colors.indigo,
-          color: "#fff",
-          p: 6,
-          overflow: "hidden",
-        }}
-      >
-        <RouterLink to="/" aria-label="Evenza home"><Logo light /></RouterLink>
-        <Box sx={{ display: "grid", placeItems: "center", py: 6 }}>
-          <Ticket />
-        </Box>
-        <Typography sx={{ maxWidth: 380, color: "rgba(255,255,255,.78)", fontSize: 18, lineHeight: 1.5 }}>
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+      gap: 1.5, p: 1.5 }}>
+      <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", justifyContent: "space-between", bgcolor: brand.orange600,
+        color: "#fff", borderRadius: "24px", p: 5, overflow: "hidden" }}>
+        <RouterLink to="/" aria-label="Evenza home" style={{ textDecoration: "none" }}>
+          <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+            <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#fff" />
+              <path d="M9 9h14v4a3 3 0 0 0 0 6v4H9v-4a3 3 0 0 0 0-6z" fill={brand.orange600} />
+            </svg>
+            <Typography sx={{ color: "#fff", fontWeight: 600, fontSize: 19 }}>Evenza</Typography>
+          </Box>
+        </RouterLink>
+        <Box sx={{ display: "grid", placeItems: "center", py: 6 }}><Ticket /></Box>
+        <Typography sx={{ maxWidth: 400, color: "rgba(255,255,255,.9)", fontSize: 17, lineHeight: 1.5 }}>
           Host meetups, concerts and classes. Sell tickets, run the waitlist, and chat with the people who come.
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", p: { xs: 3, sm: 6 } }}>
-        <Box sx={{ width: "100%", maxWidth: 420 }}>
-          <Box sx={{ display: { md: "none" }, mb: 4 }}><Logo /></Box>
-          <Typography variant="h2" component="h1" sx={{ mb: 1 }}>{title}</Typography>
-          {subtitle && <Typography color="text.secondary" sx={{ mb: 4 }}>{subtitle}</Typography>}
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Card sx={{ width: "100%", maxWidth: 460, p: { xs: 3, sm: 5 }, borderRadius: "24px" }}>
+          <Box sx={{ display: { md: "none" }, mb: 3 }}><Logo /></Box>
+          <Typography variant="h1" component="h1" sx={{ color: "ev.ink", mb: 0.75, fontSize: 28 }}>{title}</Typography>
+          {subtitle && <Typography color="text.secondary" sx={{ mb: 3.5, fontSize: 15 }}>{subtitle}</Typography>}
           {children}
-        </Box>
+        </Card>
       </Box>
     </Box>
   );
