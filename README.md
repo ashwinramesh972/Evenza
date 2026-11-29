@@ -24,7 +24,7 @@ in other projects — each project runs its own copy against its own database.
                  │ /api/payments/*  → payment-service   :5002  │
                  │ /api/*           → evenza backend    :5000  │
                  └─────────────────────────────────────────────┘
-          postgres · redis (tokens, events, celery) · minio (images)
+          postgres · redis (tokens, events, celery)
 ```
 
 More detail in [docs/architecture.md](docs/architecture.md).
@@ -39,7 +39,7 @@ git clone https://github.com/ashwinramesh972/auth-service.git
 git clone https://github.com/ashwinramesh972/payment-service.git
 
 cd evenza
-cp .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 docker compose up --build
 ```
 
@@ -51,7 +51,6 @@ docker compose up --build
 | http://localhost:5001/health | auth service |
 | http://localhost:5002/health | payment service |
 | http://localhost:5050 | pgAdmin — browse the databases (server password = `POSTGRES_PASSWORD`) |
-| http://localhost:9001 | MinIO console |
 
 Create an admin account:
 
