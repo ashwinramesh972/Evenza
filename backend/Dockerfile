@@ -10,8 +10,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser && chmod +x entrypoint.sh
 USER appuser
 
 EXPOSE 5000
-CMD ["gunicorn", "-b", "0.0.0.0:5000", "-w", "2", "wsgi:app"]
+ENTRYPOINT ["./entrypoint.sh"]
