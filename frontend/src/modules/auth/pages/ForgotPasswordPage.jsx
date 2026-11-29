@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
           <Stack spacing={2.5}>
             <TextField label="Email" type="email" autoComplete="email" autoFocus value={email}
               onChange={(e) => setEmail(e.target.value)} error={!!error} helperText={error} />
-            <Button type="submit" variant="contained" color="secondary" size="large" disabled={submitting}>
+            <Button type="submit" variant="contained" size="large" disabled={submitting}>
               {submitting ? "Sending…" : "Send reset link"}
             </Button>
             <Link component={RouterLink} to="/login" textAlign="center">Back to log in</Link>

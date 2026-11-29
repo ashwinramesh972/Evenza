@@ -71,7 +71,7 @@ export default function LoginPage() {
               <Link component={RouterLink} to="/forgot-password">Forgot password?</Link>
             </Box>
           </Box>
-          <Button type="submit" variant="contained" color="secondary" size="large" disabled={submitting}>
+          <Button type="submit" variant="contained" size="large" disabled={submitting}>
             {submitting ? "Logging in…" : "Log in"}
           </Button>
           <Typography color="text.secondary" textAlign="center">

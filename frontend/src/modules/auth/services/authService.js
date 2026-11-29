@@ -56,8 +56,9 @@ export const updateMe = async ({ fullName }) =>
 
 // --- admin ---
 
-export const listUsers = async ({ page = 1, perPage = 20, search = "", banned } = {}) => {
+export const listUsers = async ({ page = 1, perPage = 20, search = "", banned, sort, order } = {}) => {
   const params = { page, per_page: perPage, search };
+  if (sort) Object.assign(params, { sort, order: order || "desc" });
   if (banned !== undefined) params.banned = String(banned);
   const res = await get("/auth/users", { params });
   return { users: res.data.users.map(mapUser), pagination: res.data.pagination };
