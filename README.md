@@ -37,6 +37,7 @@ docker compose up --build
 | http://localhost:8080/api/auth/health | auth service |
 | http://localhost:8080/api/health | core service |
 | http://localhost:8080/api/payments/health | payments service |
+| http://localhost:5050 | pgAdmin — browse the databases (server password = `POSTGRES_PASSWORD`) |
 | http://localhost:9001 | MinIO console |
 
 ## Running a service without Docker
@@ -61,3 +62,7 @@ pytest
 - [ ] Admin analytics
 - [ ] Tests, docs, deploy
 - [ ] Event recommendations (pgvector)
+
+## Credits
+
+Designed and built by Ashwin P, pair-programming with [Claude](https://claude.ai) (Anthropic).
