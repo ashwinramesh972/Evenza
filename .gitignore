@@ -1,0 +1,38 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keys/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+instance/
+
+# node
+node_modules/
+dist/
+.vite/
+
+# uploads and big files never go in git
+media/
+uploads/
+*.mp4
+*.exe
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# claude local settings
+.claude/settings.local.json
