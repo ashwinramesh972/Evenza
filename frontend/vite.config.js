@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               { name: "mui", test: /node_modules[\\/](@mui|@emotion)/ },
+              { name: "charts", test: /node_modules[\\/](recharts|d3-|victory-vendor|@reduxjs|immer|reselect)/ },
               { name: "vendor", test: /node_modules[\\/]/ },
             ],
           },
