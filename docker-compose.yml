@@ -33,8 +33,25 @@ services:
       <<: *service-env
       SECRET_KEY: ${AUTH_SECRET_KEY}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+      CORS_ORIGINS: ${FRONTEND_URL}
+      JWT_ISSUER: auth-service
+      JWT_AUDIENCE: evenza
+      REFRESH_COOKIE_SECURE: "false"
+      # evenza roles: joiners attend events, creators host them
+      ALLOWED_ROLES: joiner,creator,admin
+      SIGNUP_ROLES: joiner,creator
+      DEFAULT_ROLE: joiner
+      ADMIN_ROLE: admin
+      PASSWORD_RESET_URL: ${FRONTEND_URL}/reset-password?token={token}
+      MAIL_SERVER: ${MAIL_SERVER:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@evenza.dev}
     ports:
       - "5001:5000"
+    volumes:
+      - authkeys:/app/keys
     depends_on: *depends-on-data
 
   payments:
@@ -116,3 +133,4 @@ volumes:
   pgdata:
   miniodata:
   pgadmindata:
+  authkeys:
