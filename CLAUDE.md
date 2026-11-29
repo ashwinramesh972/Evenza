@@ -10,7 +10,7 @@ Read `docs/architecture.md` before adding a feature.
 - `../auth-service` — users, login, JWT. Port 5001. Must stay project-agnostic.
 - `../payment-service` — Stripe. Port 5002. Must stay project-agnostic.
 - `gateway/nginx.conf` — routes `/api/auth`, `/api/payments`, `/api/*` on :8080.
-- `frontend/` — React app (added in step 2).
+- `frontend/` — React app (Vite, JavaScript, MUI). Port 5173 in dev.
 
 Evenza-specific logic never goes into auth-service or payment-service — it goes in `backend/`.
 
@@ -21,6 +21,8 @@ docker compose up --build              # whole stack (needs the sibling repos cl
 cd backend && pytest -q                # tests
 cd backend && ruff check .             # lint
 flask --app wsgi db migrate -m "..."   # new migration (then review it)
+cd frontend && npm run dev             # frontend on :5173
+cd frontend && npm test && npm run lint
 ```
 
 ## Rules
@@ -31,6 +33,8 @@ flask --app wsgi db migrate -m "..."   # new migration (then review it)
 - Validate request bodies with marshmallow schemas, not manual `data.get()` checks.
 - One service never reads another's database. Cross-service = JWT claims or Redis Streams events.
 - Every new endpoint gets at least one pytest test.
+- Frontend: pages never call axios directly — go through `modules/<feature>/services/`.
+  Server data via TanStack Query. Copy is sentence case and says what happens ("Save changes").
 - No secrets in code. Add new env vars to `.env.example`.
 
 ## Git

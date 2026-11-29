@@ -24,7 +24,7 @@ in other projects — each project runs its own copy against its own database.
                  │ /api/payments/*  → payment-service   :5002  │
                  │ /api/*           → evenza backend    :5000  │
                  └─────────────────────────────────────────────┘
-          postgres · redis (tokens, events, celery) · minio (images)
+          postgres · redis (tokens, events, celery)
 ```
 
 More detail in [docs/architecture.md](docs/architecture.md).
@@ -39,18 +39,18 @@ git clone https://github.com/ashwinramesh972/auth-service.git
 git clone https://github.com/ashwinramesh972/payment-service.git
 
 cd evenza
-cp .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 docker compose up --build
 ```
 
 | URL | What |
 |---|---|
-| http://localhost:8080 | gateway (what the frontend uses) |
+| http://localhost:5173 | **the app** (React dev server) |
+| http://localhost:8080 | gateway (what the frontend calls) |
 | http://localhost:5000/health | evenza backend |
 | http://localhost:5001/health | auth service |
 | http://localhost:5002/health | payment service |
 | http://localhost:5050 | pgAdmin — browse the databases (server password = `POSTGRES_PASSWORD`) |
-| http://localhost:9001 | MinIO console |
 
 Create an admin account:
 
@@ -60,6 +60,20 @@ docker compose exec auth flask --app wsgi create-admin
 
 Evenza roles: `joiner` (attends events), `creator` (hosts events), `admin`. Premium is a paid plan
 handled by payments, not a role.
+
+## Frontend without Docker
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, proxies /api to the gateway on :8080
+npm test           # vitest
+npm run lint
+```
+
+Feature folders mirror the backend: `src/modules/<feature>/{pages,components,services,routes.jsx}`.
+Pages never call axios directly — each module's service file calls the API and maps
+`snake_case` responses into the shape the UI uses.
 
 ## Backend without Docker
 
@@ -74,7 +88,7 @@ pytest
 
 - [x] Project setup — compose, gateway, service skeletons, CI
 - [x] Auth service — register/login, RS256 JWT + JWKS, refresh rotation, roles, admin, password reset
-- [ ] Frontend shell + login
+- [x] Frontend shell — login/register/reset, auto token refresh, dashboards per role, profile, admin users
 - [ ] Events + admin approval
 - [ ] Joining, waitlist, emails
 - [ ] Payments service (Stripe)
