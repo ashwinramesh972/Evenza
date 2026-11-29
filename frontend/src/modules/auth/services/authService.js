@@ -1,0 +1,72 @@
+import { get, patch, post, put, refreshAccessToken, setAccessToken } from "../../../services/api";
+
+// Maps the auth-service user into the shape the UI uses.
+export const mapUser = (u) => ({
+  id: u.id,
+  email: u.email,
+  fullName: u.full_name,
+  roles: u.roles || [],
+  isBanned: u.is_banned,
+  banReason: u.ban_reason,
+  lastLoginAt: u.last_login_at,
+  createdAt: u.created_at,
+});
+
+const startSession = (data) => {
+  setAccessToken(data.access_token);
+  return mapUser(data.user);
+};
+
+export const login = async ({ email, password }) =>
+  startSession((await post("/auth/login", { email, password })).data);
+
+export const register = async ({ fullName, email, password, role }) =>
+  startSession(
+    (await post("/auth/register", { full_name: fullName, email, password, role })).data,
+  );
+
+/** Restores a session after a page reload using the refresh cookie. */
+export const restoreSession = async () => mapUser((await refreshAccessToken()).user);
+
+export const logout = async () => {
+  try {
+    await post("/auth/logout");
+  } finally {
+    setAccessToken(null);
+  }
+};
+
+export const logoutEverywhere = async () => {
+  await post("/auth/logout-all");
+  setAccessToken(null);
+};
+
+export const forgotPassword = (email) => post("/auth/password/forgot", { email });
+
+export const resetPassword = ({ token, password }) =>
+  post("/auth/password/reset", { token, password });
+
+export const changePassword = ({ currentPassword, newPassword }) =>
+  post("/auth/change-password", { current_password: currentPassword, new_password: newPassword });
+
+export const getMe = async () => mapUser((await get("/auth/users/me")).data);
+
+export const updateMe = async ({ fullName }) =>
+  mapUser((await patch("/auth/users/me", { full_name: fullName })).data);
+
+// --- admin ---
+
+export const listUsers = async ({ page = 1, perPage = 20, search = "", banned } = {}) => {
+  const params = { page, per_page: perPage, search };
+  if (banned !== undefined) params.banned = String(banned);
+  const res = await get("/auth/users", { params });
+  return { users: res.data.users.map(mapUser), pagination: res.data.pagination };
+};
+
+export const banUser = async (id, reason) =>
+  mapUser((await post(`/auth/users/${id}/ban`, { reason: reason || null })).data);
+
+export const unbanUser = async (id) => mapUser((await post(`/auth/users/${id}/unban`)).data);
+
+export const setUserRoles = async (id, roles) =>
+  mapUser((await put(`/auth/users/${id}/roles`, { roles })).data);
