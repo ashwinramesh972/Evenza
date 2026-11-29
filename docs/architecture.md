@@ -2,11 +2,16 @@
 
 ## Services
 
-| Service | Owns | Database |
-|---|---|---|
-| **auth** | users, credentials, roles, refresh tokens, password reset | `auth_db` |
-| **core** | events, participants, waitlist, chat, posts, reviews, admin | `core_db` |
-| **payments** | Stripe customers, checkout sessions, subscriptions, refunds, webhooks | `payments_db` |
+| Service | Repo | Port | Owns | Database |
+|---|---|---|---|---|
+| **auth** | `auth-service` | 5001 | users, credentials, roles, refresh tokens, password reset | `auth_db` |
+| **core** | `evenza/backend` | 5000 | events, participants, waitlist, chat, posts, reviews, admin | `core_db` |
+| **payments** | `payment-service` | 5002 | Stripe customers, checkout sessions, subscriptions, refunds, webhooks | `payments_db` |
+
+`auth-service` and `payment-service` are their own repos so they can be reused. A new project
+clones them next to its own repo, builds them from its compose file and gives them its own
+databases through env vars — the code doesn't change. Each project runs its own copy; there is no
+single shared auth server.
 
 Rules:
 
@@ -66,6 +71,6 @@ in an httpOnly cookie, rotated on each use, revoked tokens kept in Redis.
 
 ## Frontend (coming in step 2)
 
-React + Vite + MUI, organised by feature to mirror the backend (`src/modules/events` ↔ `core/app/modules/events`).
+React + Vite + MUI, organised by feature to mirror the backend (`src/modules/events` ↔ `backend/app/modules/events`).
 Pages never call axios directly — each module has a service file that calls the API and maps
 `snake_case` responses into the shape the UI uses. TanStack Query handles fetching and caching.
