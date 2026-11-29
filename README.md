@@ -50,7 +50,7 @@ docker compose up --build
 | http://localhost:5000/health | evenza backend |
 | http://localhost:5001/health | auth service |
 | http://localhost:5002/health | payment service |
-| http://localhost:5050 | pgAdmin — browse the databases (server password = `POSTGRES_PASSWORD`) |
+| http://localhost:5050 | Adminer — browse the databases (System: PostgreSQL, Server: `postgres`, user/password from `.env`) |
 
 Create an admin account:
 
