@@ -6,5 +6,5 @@ set -e
 
 for db in auth_db core_db payments_db; do
   echo "creating database $db"
-  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" -c "CREATE DATABASE $db;"
+  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres -c "CREATE DATABASE $db;"
 done
