@@ -44,8 +44,8 @@ function navFor(user) {
     return [
       { section: "Workspace", items: [
         { to: "/admin", label: "Overview", icon: <GridViewOutlined />, end: true },
-        { label: "Approvals", icon: <AdminPanelSettingsOutlined />, soon: true },
-        { label: "Events", icon: <CalendarMonthOutlined />, soon: true },
+        { to: "/admin/approvals", label: "Approvals", icon: <AdminPanelSettingsOutlined /> },
+        { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
         { label: "Analytics", icon: <InsightsOutlined />, soon: true },
       ] },
       { section: "Manage", items: [{ to: "/admin/users", label: "Users", icon: <GroupOutlined /> }] },
@@ -55,16 +55,16 @@ function navFor(user) {
     return [
       { section: "Workspace", items: [
         { to: "/host", label: "Overview", icon: <GridViewOutlined />, end: true },
-        { label: "My events", icon: <CalendarMonthOutlined />, soon: true },
+        { to: "/host/events", label: "My events", icon: <CalendarMonthOutlined /> },
+        { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
         { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
-        { label: "Browse events", icon: <ExploreOutlined />, soon: true },
       ] },
     ];
   }
   return [
     { section: "Workspace", items: [
       { to: "/home", label: "Overview", icon: <GridViewOutlined />, end: true },
-      { label: "Browse events", icon: <ExploreOutlined />, soon: true },
+      { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
       { label: "My tickets", icon: <ConfirmationNumberOutlined />, soon: true },
       { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
     ] },
