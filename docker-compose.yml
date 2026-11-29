@@ -23,9 +23,17 @@ services:
       <<: *service-env
       SECRET_KEY: ${CORE_SECRET_KEY}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/core_db
+      CORS_ORIGINS: ${FRONTEND_URL}
+      # verify access tokens with auth-service's public key
+      AUTH_JWKS_URL: http://auth:5000/.well-known/jwks.json
+      JWT_ISSUER: auth-service
+      JWT_AUDIENCE: evenza
+      DEFAULT_CURRENCY: INR
     ports:
       - "5000:5000"
-    depends_on: *depends-on-data
+    depends_on:
+      <<: *depends-on-data
+      auth: { condition: service_started }
 
   auth:
     build: ${AUTH_SERVICE_PATH:-../auth-service}

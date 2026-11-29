@@ -95,3 +95,36 @@ frontend/src/
   same checks — guards are for UX.
 - **Lazy-loaded pages** per module; MUI and other libraries in separate cached chunks.
 - In dev, Vite proxies `/api` to the gateway so the browser sees a single origin.
+
+## Events and approvals (step 3)
+
+Backend modules: `app/modules/events` (CRUD, listing, private codes, submit, cancel) and
+`app/modules/approvals` (check engine, rules, admin decisions).
+
+**Status flow:** `draft → (submit) → approved` if every enabled check passes and auto-approval is on,
+otherwise `pending` → admin approves or rejects (with a reason). Rejected events can be edited and resubmitted.
+Hosts can cancel pending or approved events before they start. Only drafts can be deleted.
+
+**Auto-approval never rejects.** All checks run on every submit (strategy pattern, one class per rule in
+`approvals/checks.py`): account age, track record, reliability, rating, standing, lead time, price limit,
+capacity limit, content (links / phone numbers / blocked words), overlapping events. Results are stored as a
+snapshot in `event_review_checks`, so a decision stays explainable after rules change. Admins can switch rules
+off, change thresholds, turn auto-approval off entirely, and re-run checks.
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/events?search=&type=&city=&is_paid=&from=&to=&page=&per_page=&sort=&order=` | anyone (live, public, upcoming) |
+| GET | `/events/<id>` | anyone if live + public; host / admin always |
+| GET | `/events/code/<code>` | anyone (private events by code) |
+| POST | `/events` | hosts |
+| PATCH / DELETE | `/events/<id>` | the host (drafts / rejected) |
+| POST | `/events/<id>/submit`, `/events/<id>/cancel` | the host |
+| GET | `/me/events`, `/me/events/summary` | hosts |
+| GET | `/admin/events?status=pending` (+ counts), `/admin/events/<id>` | admin |
+| POST | `/admin/events/<id>/approve`, `/reject` (reason), `/recheck` | admin |
+| GET / PATCH | `/admin/approval-rules`, `/admin/approval-rules/<code>` | admin |
+| PUT | `/admin/settings/auto-approval` | admin |
+
+The backend verifies auth-service's RS256 tokens with the public key from its JWKS endpoint (cached), and
+reads `sub`, `name`, `roles` and `joined_at` from the token. A logged-out token stays valid here until it
+expires (15 min) — the blocklist lives in auth-service.

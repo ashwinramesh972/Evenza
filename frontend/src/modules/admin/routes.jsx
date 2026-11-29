@@ -1,5 +1,9 @@
 import { lazy } from "react";
 
 const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage"));
+const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage"));
 
-export const adminRoutes = [{ path: "admin/users", element: <AdminUsersPage /> }];
+export const adminRoutes = [
+  { path: "admin/users", element: <AdminUsersPage /> },
+  { path: "admin/approvals", element: <ApprovalsPage /> },
+];

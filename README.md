@@ -89,7 +89,7 @@ pytest
 - [x] Project setup — compose, gateway, service skeletons, CI
 - [x] Auth service — register/login, RS256 JWT + JWKS, refresh rotation, roles, admin, password reset
 - [x] Frontend shell — login/register/reset, auto token refresh, dashboards per role, profile, admin users
-- [ ] Events + admin approval
+- [x] Events + admin approval — CRUD, private codes, auto-approval checks with a report, admin queue (backend)
 - [ ] Joining, waitlist, emails
 - [ ] Payments service (Stripe)
 - [ ] Realtime chat
