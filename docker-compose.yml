@@ -42,6 +42,22 @@ services:
       - "9000:9000"
       - "9001:9001"
 
+  # db browser for local dev -> http://localhost:5050
+  pgadmin:
+    image: dpage/pgadmin4:8
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    volumes:
+      - ./infra/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmindata:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres: { condition: service_healthy }
+
   auth:
     build: ./services/auth
     environment:
@@ -86,3 +102,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  pgadmindata:
