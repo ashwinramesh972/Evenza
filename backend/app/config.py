@@ -2,11 +2,11 @@ import os
 
 
 class Config:
-    SERVICE_NAME = "payments"
+    SERVICE_NAME = "evenza-backend"
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
 
     SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "postgresql+psycopg://evenza:evenza@localhost:5432/payments_db"
+        "DATABASE_URL", "postgresql+psycopg://evenza:evenza@localhost:5432/core_db"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
