@@ -52,6 +52,15 @@ docker compose up --build
 | http://localhost:5050 | pgAdmin — browse the databases (server password = `POSTGRES_PASSWORD`) |
 | http://localhost:9001 | MinIO console |
 
+Create an admin account:
+
+```bash
+docker compose exec auth flask --app wsgi create-admin
+```
+
+Evenza roles: `joiner` (attends events), `creator` (hosts events), `admin`. Premium is a paid plan
+handled by payments, not a role.
+
 ## Backend without Docker
 
 ```bash
@@ -64,7 +73,7 @@ pytest
 ## Roadmap
 
 - [x] Project setup — compose, gateway, service skeletons, CI
-- [ ] Auth service
+- [x] Auth service — register/login, RS256 JWT + JWKS, refresh rotation, roles, admin, password reset
 - [ ] Frontend shell + login
 - [ ] Events + admin approval
 - [ ] Joining, waitlist, emails
