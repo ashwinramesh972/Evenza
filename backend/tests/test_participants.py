@@ -257,3 +257,23 @@ def test_my_tickets(client, make_event, joiner):
     starts = [t["event"]["starts_at"] for t in res.json["data"]["tickets"]]
     assert starts == sorted(starts) and len(starts) == 2
     assert client.get("/me/tickets?when=past", headers=joiner.headers).json["data"]["tickets"] == []
+
+
+def test_guest_event_page_says_whether_its_live(client, make_event, joiner):
+    live = make_event(visibility="private", code="ABC234")
+    data = client.get(f"/events/{live.id}", headers=joiner.headers).json["data"]
+    assert data["status"] == "approved"
+    assert "code" not in data  # only the host sees the code
+
+
+def test_ticket_holders_can_open_a_cancelled_event(client, make_event, host, joiner):
+    event = make_event()
+    join(client, joiner, event)
+    client.post(f"/events/{event.id}/cancel", json={"reason": "Rain"}, headers=host.headers)
+    data = client.get(f"/events/{event.id}", headers=joiner.headers).json["data"]
+    assert (data["status"], data["cancel_reason"]) == ("cancelled", "Rain")
+
+
+def test_drafts_stay_hidden_from_guests(client, make_event, joiner):
+    draft = make_event(status="draft")
+    assert client.get(f"/events/{draft.id}", headers=joiner.headers).status_code == 404

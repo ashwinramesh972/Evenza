@@ -137,6 +137,13 @@ class PublicEventSchema(Schema):
     creator_name = fields.String()
 
 
+class EventDetailSchema(PublicEventSchema):
+    """One event's page for a guest: also says whether it's live, finished or cancelled."""
+
+    status = fields.String()
+    cancel_reason = fields.String(allow_none=True)
+
+
 class OwnerEventSchema(PublicEventSchema):
     """What the host sees: status, private code, why it was rejected, and the check results."""
 
@@ -180,6 +187,7 @@ rule_update_schema = RuleUpdateSchema()
 auto_approval_schema = AutoApprovalSchema()
 public_event_schema = PublicEventSchema()
 public_events_schema = PublicEventSchema(many=True)
+event_detail_schema = EventDetailSchema()
 owner_event_schema = OwnerEventSchema()
 owner_events_schema = OwnerEventSchema(many=True)
 admin_event_schema = AdminEventSchema()

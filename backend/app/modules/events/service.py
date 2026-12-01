@@ -44,13 +44,16 @@ class EventService:
 
     def get_visible(self, event_id, user=None, allow_private=False):
         """Live public events are visible to everyone; anything else only to its host and admins.
-        allow_private: a live private event is visible to anyone who has its id (they got it via the code)."""
+        allow_private: when opened by id, private events are visible too (the id is only handed out via the code),
+        and so are cancelled ones, so ticket holders can see what happened."""
         event = self.repo.get(_uuid(event_id))
         if not event:
             raise ApiError("Event not found", 404)
         if self._can_manage(event, user):
             return event, True
-        if event.status in (EventStatus.APPROVED, EventStatus.COMPLETED) and (allow_private or not event.is_private):
+        if allow_private and event.status in (EventStatus.APPROVED, EventStatus.COMPLETED, EventStatus.CANCELLED):
+            return event, False
+        if event.status in (EventStatus.APPROVED, EventStatus.COMPLETED) and not event.is_private:
             return event, False
         raise ApiError("Event not found", 404)
 

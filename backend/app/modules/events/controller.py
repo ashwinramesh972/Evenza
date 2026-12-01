@@ -3,6 +3,7 @@ from flask import g, request
 from app.modules.events.schemas import (
     cancel_schema,
     cancel_terms_schema,
+    event_detail_schema,
     event_filters_schema,
     event_input_schema,
     owner_event_schema,
@@ -38,8 +39,9 @@ class EventController:
             "events": public_events_schema.dump(page.items), "pagination": page_meta(page)})
 
     def get(self, event_id):
-        event, manages = self.service.get_visible(event_id, g.user)
-        schema = owner_event_schema if manages else public_event_schema
+        # a private event's id is only handed out via its code, so knowing the id is enough to see it
+        event, manages = self.service.get_visible(event_id, g.user, allow_private=True)
+        schema = owner_event_schema if manages else event_detail_schema
         return api_response("success", "Event fetched", schema.dump(event))
 
     def get_by_code(self, code):
