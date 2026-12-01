@@ -128,3 +128,53 @@ off, change thresholds, turn auto-approval off entirely, and re-run checks.
 The backend verifies auth-service's RS256 tokens with the public key from its JWKS endpoint (cached), and
 reads `sub`, `name`, `roles` and `joined_at` from the token. A logged-out token stays valid here until it
 expires (15 min) — the blocklist lives in auth-service.
+
+## Joining, waitlist and cancellations (step 4)
+
+Backend module: `app/modules/participants` (one row per person per event — a seat, a held seat or a
+waitlist spot). Background jobs: `app/jobs` (Celery worker + beat, same image as the backend).
+
+**Ticket statuses:** `confirmed` · `pending_payment` (seat held until `held_until`) · `waitlisted` ·
+`cancelled` · `expired` (didn't pay in time). A person has at most one active ticket per event; leaving and
+joining again makes a new row so the history stays.
+
+**The last seat.** Join, leave, payment and expiry all lock the event row first
+(`SELECT … FOR UPDATE`), then count seats. Two people can't take the last seat, two people can't get the
+same waitlist place, and a double-click can't create two tickets. `tests/test_concurrency.py` fires 20
+parallel joins at a 1-seat event on Postgres; it fails if the lock is removed.
+
+**Paid events.** Joining holds a seat for `CHECKOUT_HOLD_MINUTES` (10) while the person pays. Held seats
+count towards capacity. Until payment-service checkout is connected (step 5), `POST /tickets/<id>/pay`
+confirms straight away when `FAKE_PAYMENTS=true` (dev only). Step 5 calls `participant_service.mark_paid()`
+from the `payment.succeeded` stream event — it's idempotent, so a repeated event is harmless.
+
+**Waitlist promotion** happens in the same transaction as whatever freed the seat (a leave or an expired
+hold). Free event → straight to `confirmed`. Paid event → `pending_payment` with **24 h to pay**
+(`PROMOTION_HOLD_HOURS`), never past the start time. A beat job runs every minute, expires unpaid holds
+and promotes the next person.
+
+**Host cancels** (decided 1 Dec 2026): attendees always get a full refund (paid tickets are marked
+`refund_due`; step 5 issues the refunds). If the host cancels a live paid event late, they pay a fee per
+ticket already paid for: 50% of the price at 48–72 h before the start, 75% at 24–48 h, 100% under 24 h
+(`events/cancellation.py`). No automatic ban: the 2nd cancellation in 90 days shows a warning, the 3rd
+opens a **host flag** for an admin to review. An admin cancelling an event doesn't charge or flag the host.
+`GET /events/<id>/cancel-preview` returns the fee and warning so the UI can show them before confirming.
+
+**Emails** are queued after the commit and sent by the worker (Mailpit catches them locally): confirmed,
+waitlisted, promoted, promoted-with-deadline, hold expired, event cancelled (with refund note).
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/events/<id>/join` | any logged-in user (not the host) |
+| POST | `/events/<id>/leave` (reason) | the ticket holder, before the start |
+| GET | `/events/<id>/availability` | anyone — seats left, waitlist size, and your own ticket |
+| GET | `/events/<id>/participants?status=` | the host / admin — guest list |
+| GET | `/me/tickets?when=upcoming\|past\|all` | any logged-in user |
+| POST | `/tickets/<id>/pay` | ticket holder, dev only (`FAKE_PAYMENTS`) |
+| GET | `/events/<id>/cancel-preview` | the host / admin |
+| POST | `/events/<id>/cancel` (reason) | the host / admin — returns the event and the fee / warning |
+| GET | `/admin/host-flags?status=open\|resolved\|all` | admin |
+| POST | `/admin/host-flags/<id>/resolve` (note) | admin |
+
+`GET /events/<id>` now also opens private and cancelled events by id for guests (the id is only shared via
+the code or a ticket), and includes `status` so the page knows whether joining is open.
