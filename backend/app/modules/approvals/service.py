@@ -142,5 +142,33 @@ class ApprovalService:
         db.session.commit()
         return event
 
+    # --- hosts who cancel a lot ---
+
+    def flag_host(self, event, cancellations):
+        """One open flag per host; a later cancellation just updates the count on it."""
+        reason = f"Cancelled {cancellations} events in 90 days (latest: '{event.title}')"
+        flag = self.repo.open_flag(event.creator_id)
+        if flag:
+            flag.cancellations = cancellations
+            flag.reason = reason
+            return flag
+        return self.repo.add_flag(creator_id=event.creator_id, creator_name=event.creator_name,
+                                  reason=reason, cancellations=cancellations)
+
+    def list_flags(self, status, page, per_page):
+        return self.repo.flags(status, page, per_page), self.repo.count_open_flags()
+
+    def resolve_flag(self, admin, flag_id, note):
+        flag = self.repo.get_flag(flag_id)
+        if not flag:
+            raise ApiError("Flag not found", 404)
+        if flag.resolved_at:
+            raise ApiError("This flag is already resolved", 409)
+        flag.resolved_at = utcnow()
+        flag.resolved_by = str(admin.id)
+        flag.resolution_note = note
+        db.session.commit()
+        return flag
+
 
 approval_service = ApprovalService()

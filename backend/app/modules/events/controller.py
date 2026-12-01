@@ -1,6 +1,8 @@
 from flask import g, request
 
 from app.modules.events.schemas import (
+    cancel_schema,
+    cancel_terms_schema,
     event_filters_schema,
     event_input_schema,
     owner_event_schema,
@@ -63,9 +65,15 @@ class EventController:
         message = "Event approved and live" if event.status == "approved" else "Sent for review"
         return api_response("success", message, owner_event_schema.dump(event))
 
+    def cancel_preview(self, event_id):
+        terms = self.service.cancel_preview(g.user, event_id)
+        return api_response("success", "Cancellation terms", cancel_terms_schema.dump(terms))
+
     def cancel(self, event_id):
-        event = self.service.cancel(g.user, event_id)
-        return api_response("success", "Event cancelled", owner_event_schema.dump(event))
+        data = load(cancel_schema, request.get_json(silent=True))
+        event, terms = self.service.cancel(g.user, event_id, data.get("reason"))
+        return api_response("success", "Event cancelled", {
+            "event": owner_event_schema.dump(event), "cancellation": cancel_terms_schema.dump(terms)})
 
     def list_mine(self):
         params, filters = list_params("starts_at", default_order="desc")

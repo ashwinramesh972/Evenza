@@ -51,6 +51,12 @@ def submit_event(event_id):
     return event_controller.submit(event_id)
 
 
+@events_bp.get("/<event_id>/cancel-preview")
+@require_host
+def cancel_preview(event_id):
+    return event_controller.cancel_preview(event_id)
+
+
 @events_bp.post("/<event_id>/cancel")
 @require_host
 def cancel_event(event_id):

@@ -83,6 +83,27 @@ class RuleUpdateSchema(Schema):
     threshold = fields.Dict(keys=fields.String())
 
 
+class CancelSchema(Schema):
+    class Meta:
+        unknown = EXCLUDE
+
+    reason = fields.String(load_default=None, allow_none=True, validate=validate.Length(max=500))
+
+
+class CancelTermsSchema(Schema):
+    hours_left = fields.Float()
+    fee_percent = fields.Integer()
+    fee = fields.Decimal(as_string=True)
+    currency = fields.String()
+    ticket_price = fields.Decimal(as_string=True, allow_none=True)
+    paid_seats = fields.Integer()
+    attendees = fields.Integer()
+    cancellations = fields.Integer()
+    warning = fields.String(allow_none=True)
+    flagged = fields.Boolean()
+    attendees_notified = fields.Integer()
+
+
 class AutoApprovalSchema(Schema):
     enabled = fields.Boolean(required=True)
 
@@ -126,6 +147,9 @@ class OwnerEventSchema(PublicEventSchema):
     decided_by = fields.Method("decided_by_label")
     rejection_reason = fields.String(allow_none=True)
     cancelled_at = fields.DateTime(allow_none=True)
+    cancel_reason = fields.String(allow_none=True)
+    cancellation_fee = fields.Decimal(as_string=True, allow_none=True)
+    completed_at = fields.DateTime(allow_none=True)
     created_at = fields.DateTime()
     updated_at = fields.DateTime()
     checks = fields.List(fields.Nested(CheckSchema))
@@ -160,3 +184,5 @@ owner_event_schema = OwnerEventSchema()
 owner_events_schema = OwnerEventSchema(many=True)
 admin_event_schema = AdminEventSchema()
 admin_events_schema = AdminEventSchema(many=True)
+cancel_schema = CancelSchema()
+cancel_terms_schema = CancelTermsSchema()

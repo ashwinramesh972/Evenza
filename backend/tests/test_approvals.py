@@ -178,7 +178,7 @@ def test_cancel_counts_against_reliability_later(client, host, make_history):
     make_history(host, approved=2)
     live = submit(client, host, draft(client, host, title="Will cancel"))
     res = client.post(f"/events/{live['id']}/cancel", headers=host.headers)
-    assert res.json["data"]["status"] == "cancelled"
+    assert res.json["data"]["event"]["status"] == "cancelled"
     nxt = submit(client, host, draft(client, host, title="Next one",
                                      starts_at=(utcnow() + timedelta(days=30)).isoformat()))
     assert failed(nxt)["reliability"].startswith("Cancelled 'Will cancel'")

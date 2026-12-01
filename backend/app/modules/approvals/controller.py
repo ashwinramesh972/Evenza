@@ -1,5 +1,5 @@
 from flask import g, request
-from marshmallow import Schema, fields
+from marshmallow import EXCLUDE, Schema, fields, validate
 
 from app.modules.approvals.service import approval_service
 from app.modules.events.controller import list_params
@@ -11,7 +11,7 @@ from app.modules.events.schemas import (
     rule_update_schema,
 )
 from app.modules.events.service import _uuid
-from app.shared.pagination import page_meta
+from app.shared.pagination import page_meta, parse_list_args
 from app.shared.response import api_response
 from app.shared.validation import load
 
@@ -24,6 +24,30 @@ class RuleSchema(Schema):
     updated_at = fields.DateTime()
 
 
+class HostFlagSchema(Schema):
+    id = fields.Integer()
+    creator_id = fields.UUID()
+    creator_name = fields.String()
+    reason = fields.String()
+    cancellations = fields.Integer()
+    created_at = fields.DateTime()
+    resolved_at = fields.DateTime(allow_none=True)
+    resolution_note = fields.String(allow_none=True)
+
+
+class FlagFiltersSchema(Schema):
+    class Meta:
+        unknown = EXCLUDE
+
+    status = fields.String(load_default="open", validate=validate.OneOf(["open", "resolved", "all"]))
+
+
+class ResolveFlagSchema(Schema):
+    note = fields.String(required=True, validate=validate.Length(min=3, max=500))
+
+
+flags_schema = HostFlagSchema(many=True)
+flag_schema = HostFlagSchema()
 rules_schema = RuleSchema(many=True)
 rule_schema = RuleSchema()
 
@@ -76,6 +100,18 @@ class ApprovalController:
         enabled = self.service.set_auto_approval(data["enabled"])
         return api_response("success", "Auto-approval on" if enabled else "Auto-approval off",
                             {"auto_approval_enabled": enabled})
+
+    def list_flags(self):
+        params = parse_list_args(request.args)
+        status = load(FlagFiltersSchema(), request.args.to_dict())["status"]
+        page, open_count = self.service.list_flags(status, params["page"], params["per_page"])
+        return api_response("success", "Flagged hosts", {
+            "flags": flags_schema.dump(page.items), "open": open_count, "pagination": page_meta(page)})
+
+    def resolve_flag(self, flag_id):
+        data = load(ResolveFlagSchema(), request.get_json(silent=True))
+        flag = self.service.resolve_flag(g.user, flag_id, data["note"])
+        return api_response("success", "Flag resolved", flag_schema.dump(flag))
 
 
 approval_controller = ApprovalController()

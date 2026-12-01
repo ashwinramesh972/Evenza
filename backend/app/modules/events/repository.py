@@ -82,6 +82,9 @@ class EventRepository:
             query = query.filter(Event.creator_id == creator_id)
         return dict(query.group_by(Event.status).all())
 
+    def live_started_before(self, moment):
+        return self._base().filter(Event.status == EventStatus.APPROVED, Event.starts_at < moment).all()
+
     # --- for the approval checks ---
 
     def creator_history(self, creator_id, exclude_id):

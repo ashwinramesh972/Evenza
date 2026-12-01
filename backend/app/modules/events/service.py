@@ -1,10 +1,13 @@
 import secrets
 import uuid
+from datetime import timedelta
+from decimal import Decimal
 
 from flask import current_app
 
 from app.extensions import db
 from app.modules.approvals.service import approval_service
+from app.modules.events import cancellation as policy
 from app.modules.events.models import EventStatus
 from app.modules.events.repository import event_repository
 from app.modules.events.schemas import EventInputSchema
@@ -39,14 +42,15 @@ class EventService:
         counts = self.repo.count_by_status(_uuid(user.id, "User"))
         return {status: counts.get(status, 0) for status in EventStatus.ALL}
 
-    def get_visible(self, event_id, user=None):
-        """Live public events are visible to everyone; anything else only to its host and admins."""
+    def get_visible(self, event_id, user=None, allow_private=False):
+        """Live public events are visible to everyone; anything else only to its host and admins.
+        allow_private: a live private event is visible to anyone who has its id (they got it via the code)."""
         event = self.repo.get(_uuid(event_id))
         if not event:
             raise ApiError("Event not found", 404)
         if self._can_manage(event, user):
             return event, True
-        if event.status in (EventStatus.APPROVED, EventStatus.COMPLETED) and not event.is_private:
+        if event.status in (EventStatus.APPROVED, EventStatus.COMPLETED) and (allow_private or not event.is_private):
             return event, False
         raise ApiError("Event not found", 404)
 
@@ -122,16 +126,80 @@ class EventService:
         db.session.commit()
         return event
 
-    def cancel(self, user, event_id):
+    def cancel_preview(self, user, event_id):
+        """What cancelling would mean right now — shown in the confirm dialog."""
+        event = self._owned(user, event_id)
+        self._check_cancellable(event)
+        return self._cancel_terms(user, event, utcnow(), counting_this=True)
+
+    def cancel(self, user, event_id, reason=None):
+        from app.modules.participants.service import participant_service
+
+        now = utcnow()
         event = self._owned(user, event_id, lock=True)
+        self._check_cancellable(event)
+        terms = self._cancel_terms(user, event, now, counting_this=True)
+
+        emails = participant_service.cancel_all(event, now)
+        event.status = EventStatus.CANCELLED
+        event.cancelled_at = now
+        event.cancel_reason = reason or None
+        event.cancellation_fee = terms["fee"] if terms["fee"] else None
+        if terms["flagged"]:
+            self.approvals.flag_host(event, terms["cancellations"])
+        db.session.commit()
+
+        participant_service._send(event, emails)
+        terms["attendees_notified"] = len(emails)
+        return event, terms
+
+    def complete_past(self):
+        """Celery beat: approved events that have ended become completed."""
+        now = utcnow()
+        done = 0
+        for event in self.repo.live_started_before(now - timedelta(hours=1)):
+            end = as_utc(event.ends_at) if event.ends_at else as_utc(event.starts_at) + timedelta(hours=3)
+            if end <= now:
+                event.status = EventStatus.COMPLETED
+                event.completed_at = now
+                done += 1
+        db.session.commit()
+        return done
+
+    def _check_cancellable(self, event):
         if event.status not in (EventStatus.PENDING, EventStatus.APPROVED):
             raise ApiError(f"A {event.status} event can't be cancelled", 409)
         if as_utc(event.starts_at) <= utcnow():
             raise ApiError("This event has already started", 409)
-        event.status = EventStatus.CANCELLED
-        event.cancelled_at = utcnow()
-        db.session.commit()
-        return event
+
+    def _cancel_terms(self, user, event, now, counting_this):
+        """Fee and strikes apply when the host cancels their own live event — not when an admin
+        cancels it, and not for an event that was never approved (nobody could join it)."""
+        from app.modules.participants.service import participant_service
+
+        hours_left = (as_utc(event.starts_at) - now).total_seconds() / 3600
+        by_host = str(event.creator_id) == str(user.id)
+        counts = by_host and event.status == EventStatus.APPROVED
+        paid_seats = participant_service.paid_seat_count(event) if event.is_paid else 0
+        percent, fee = policy.cancellation_fee(event.price, paid_seats, hours_left) if counts else (0, Decimal("0.00"))
+
+        since = now - timedelta(days=policy.STRIKE_WINDOW_DAYS)
+        previous = len(self.repo.recent_cancellations(event.creator_id, since))
+        total = previous + (1 if counts and counting_this else 0)
+        notice = policy.strike_notice(total) if counts else None
+        attendees = participant_service.availability(event)
+        return {
+            "hours_left": round(hours_left, 1),
+            "fee_percent": percent,
+            "fee": fee,
+            "currency": event.currency,
+            "ticket_price": event.price,
+            "paid_seats": paid_seats,
+            "attendees": attendees["taken"] + attendees["waitlist"],
+            "cancellations": total,
+            "warning": notice,
+            "flagged": bool(counts and total >= policy.FLAG_AT),
+        }
 
     # --- helpers ---
 
