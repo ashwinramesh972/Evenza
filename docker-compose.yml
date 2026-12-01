@@ -12,6 +12,13 @@ x-service-env: &service-env
   APP_ENV: ${APP_ENV:-development}
   REDIS_URL: redis://redis:6379/0
 
+# backend + worker: tickets and email (Mailpit catches mail locally)
+x-core-env: &core-env
+  FAKE_PAYMENTS: ${FAKE_PAYMENTS:-true}
+  MAIL_SERVER: ${CORE_MAIL_SERVER:-mailpit}
+  MAIL_PORT: ${CORE_MAIL_PORT:-1025}
+  MAIL_FROM: Evenza <no-reply@evenza.dev>
+
 x-depends-on-data: &depends-on-data
   postgres: { condition: service_healthy }
   redis: { condition: service_healthy }
@@ -20,7 +27,7 @@ services:
   backend:
     build: ./backend
     environment:
-      <<: *service-env
+      <<: [*service-env, *core-env]
       SECRET_KEY: ${CORE_SECRET_KEY}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/core_db
       CORS_ORIGINS: ${FRONTEND_URL}
@@ -34,6 +41,33 @@ services:
     depends_on:
       <<: *depends-on-data
       auth: { condition: service_started }
+
+  # background jobs for the backend: emails, releasing unpaid seat holds, completing past events
+  worker:
+    build: ./backend
+    command: celery -A make_celery worker --loglevel=info --concurrency=2
+    environment:
+      <<: [*service-env, *core-env]
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/core_db
+      AUTH_JWKS_URL: http://auth:5000/.well-known/jwks.json
+    depends_on:
+      <<: *depends-on-data
+      backend: { condition: service_started }  # backend runs the migrations
+
+  beat:
+    build: ./backend
+    command: celery -A make_celery beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    environment:
+      <<: [*service-env, *core-env]
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/core_db
+    depends_on:
+      redis: { condition: service_healthy }
+
+  # catches every email the backend sends -> http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
 
   auth:
     build: ${AUTH_SERVICE_PATH:-../auth-service}
