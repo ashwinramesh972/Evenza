@@ -31,7 +31,9 @@ import PageHeader from "../../../shared/components/PageHeader";
 import SectionCard from "../../../shared/components/ui/SectionCard";
 import { mono } from "../../../theme";
 import { ChecksReport, EventStatusPill } from "../components/EventBits";
-import { EVENT_TYPES, formatWhen, toLocalInput } from "../data/eventOptions";
+import GuestList from "../../tickets/components/GuestList";
+import CancelEventDialog from "../components/CancelEventDialog";
+import { EVENT_TYPES, formatPrice, formatWhen, toLocalInput } from "../data/eventOptions";
 import {
   cancelEvent,
   createEvent,
@@ -173,8 +175,14 @@ export default function EventFormPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
   const cancel = useMutation({
-    mutationFn: () => cancelEvent(id),
-    onSuccess: (e) => { refresh(e); setConfirm(null); toast.success("Event cancelled"); },
+    mutationFn: (reason) => cancelEvent(id, reason),
+    onSuccess: ({ event: e, terms }) => {
+      refresh(e);
+      queryClient.invalidateQueries({ queryKey: ["guests", e.id] });
+      setConfirm(null);
+      toast.success(terms.attendeesNotified ? `Event cancelled — ${terms.attendeesNotified} guests emailed` : "Event cancelled");
+      if (terms.warning) toast(terms.warning, { duration: 8000 });
+    },
     onError: (err) => toast.error(errorMessage(err)),
   });
   const remove = useMutation({
@@ -212,6 +220,12 @@ export default function EventFormPage() {
 
         {!isNew && (
           <Box sx={{ display: "grid", gap: 2 }}>
+            {event.status === "cancelled" && (
+              <Alert severity="info">
+                Cancelled{event.cancelReason ? `: ${event.cancelReason}` : ""}.
+                {event.cancellationFee ? ` Late cancellation fee: ${formatPrice({ ...event, price: event.cancellationFee })}.` : ""}
+              </Alert>
+            )}
             {event.status === "rejected" && event.rejectionReason && (
               <Alert severity="warning"><strong>Changes needed:</strong> {event.rejectionReason}</Alert>
             )}
@@ -241,22 +255,24 @@ export default function EventFormPage() {
         )}
       </Box>
 
-      <Dialog open={!!confirm} onClose={() => setConfirm(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>{confirm === "delete" ? "Delete this draft?" : "Cancel this event?"}</DialogTitle>
+      {!isNew && ["approved", "cancelled", "completed"].includes(event.status) && (
+        <Box sx={{ mt: 2 }}><GuestList eventId={event.id} /></Box>
+      )}
+
+      <Dialog open={confirm === "delete"} onClose={() => setConfirm(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Delete this draft?</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            {confirm === "delete" ? "The draft is removed. This can't be undone."
-              : "It's taken off the listings. Cancellations count against automatic approval for 90 days."}
-          </DialogContentText>
+          <DialogContentText>The draft is removed. This can't be undone.</DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button variant="outlined" onClick={() => setConfirm(null)}>Keep it</Button>
-          <Button variant="contained" color="error" disabled={remove.isPending || cancel.isPending}
-            onClick={() => (confirm === "delete" ? remove.mutate() : cancel.mutate())}>
-            {confirm === "delete" ? "Delete draft" : "Cancel event"}
-          </Button>
+          <Button variant="contained" color="error" disabled={remove.isPending} onClick={() => remove.mutate()}>Delete draft</Button>
         </DialogActions>
       </Dialog>
+      {!isNew && (
+        <CancelEventDialog eventId={id} open={confirm === "cancel"} onClose={() => setConfirm(null)}
+          onConfirm={(reason) => cancel.mutate(reason)} pending={cancel.isPending} />
+      )}
     </>
   );
 }

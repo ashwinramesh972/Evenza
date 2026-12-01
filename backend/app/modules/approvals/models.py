@@ -42,3 +42,20 @@ class Setting(db.Model):
     key = db.Column(db.String(60), primary_key=True)
     value = db.Column(db.JSON, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class HostFlag(db.Model):
+    """A host who cancelled too many events recently, waiting for an admin to look at it.
+    Nothing happens to the host automatically — the admin decides (ban in auth, or dismiss)."""
+
+    __tablename__ = "host_flags"
+
+    id = db.Column(db.Integer, primary_key=True)
+    creator_id = db.Column(db.Uuid, nullable=False, index=True)
+    creator_name = db.Column(db.String(150), nullable=False)
+    reason = db.Column(db.String(255), nullable=False)
+    cancellations = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    resolved_at = db.Column(db.DateTime(timezone=True))
+    resolved_by = db.Column(db.String(64))
+    resolution_note = db.Column(db.String(500))

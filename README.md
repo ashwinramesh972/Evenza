@@ -51,6 +51,10 @@ docker compose up --build
 | http://localhost:5001/health | auth service |
 | http://localhost:5002/health | payment service |
 | http://localhost:5050 | Adminer — browse the databases (System: PostgreSQL, Server: `postgres`, user/password from `.env`) |
+| http://localhost:8025 | Mailpit — every email the backend sends (ticket confirmations, waitlist, cancellations) |
+
+`worker` and `beat` run the backend's Celery jobs: sending emails, releasing seats that weren't paid for
+in time (every minute) and marking finished events completed (every 15 minutes).
 
 Create an admin account:
 
@@ -81,7 +85,13 @@ Pages never call axios directly — each module's service file calls the API and
 cd backend
 python -m venv .venv && source .venv/bin/activate   # .venv\Scripts\activate on Windows
 pip install -r requirements.txt -r requirements-dev.txt
-pytest
+pytest                                     # SQLite, fast
+
+# the last-seat race test needs Postgres (row locks); CI runs this too
+TEST_DATABASE_URL=postgresql+psycopg://evenza:evenza@localhost:5432/core_test pytest
+
+celery -A make_celery worker --loglevel=info   # background jobs (needs Redis)
+celery -A make_celery beat --loglevel=info     # the schedule
 ```
 
 ## Roadmap
@@ -89,8 +99,9 @@ pytest
 - [x] Project setup — compose, gateway, service skeletons, CI
 - [x] Auth service — register/login, RS256 JWT + JWKS, refresh rotation, roles, admin, password reset
 - [x] Frontend shell — login/register/reset, auto token refresh, dashboards per role, profile, admin users
-- [x] Events + admin approval — CRUD, private codes, auto-approval checks with a report, admin queue (backend)
-- [ ] Joining, waitlist, emails
+- [x] Events + admin approval — CRUD, private codes, auto-approval checks with a report, admin queue
+- [x] Joining, waitlist, emails — race-safe seats, held seats for paid events, waitlist promotion, cancellation fees, Celery
+- [ ] QR tickets + check-in, in-app notifications, reminders + calendar export
 - [ ] Payments service (Stripe)
 - [ ] Realtime chat
 - [ ] Community posts + reviews

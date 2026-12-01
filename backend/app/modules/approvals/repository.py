@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.modules.approvals.models import ApprovalRule, EventReviewCheck, Setting
+from app.modules.approvals.models import ApprovalRule, EventReviewCheck, HostFlag, Setting
 
 AUTO_APPROVAL_KEY = "auto_approval_enabled"
 
@@ -36,6 +36,32 @@ class ApprovalRepository:
             db.session.add(Setting(key=key, value=value))
         else:
             row.value = value
+
+    # --- host flags ---
+
+    def open_flag(self, creator_id):
+        return (db.session.query(HostFlag)
+                .filter(HostFlag.creator_id == creator_id, HostFlag.resolved_at.is_(None)).first())
+
+    def add_flag(self, **fields):
+        flag = HostFlag(**fields)
+        db.session.add(flag)
+        db.session.flush()
+        return flag
+
+    def get_flag(self, flag_id):
+        return db.session.get(HostFlag, flag_id)
+
+    def flags(self, status, page, per_page):
+        query = db.session.query(HostFlag)
+        if status == "open":
+            query = query.filter(HostFlag.resolved_at.is_(None))
+        elif status == "resolved":
+            query = query.filter(HostFlag.resolved_at.isnot(None))
+        return query.order_by(HostFlag.created_at.desc()).paginate(page=page, per_page=per_page, error_out=False)
+
+    def count_open_flags(self):
+        return db.session.query(HostFlag).filter(HostFlag.resolved_at.is_(None)).count()
 
 
 approval_repository = ApprovalRepository()

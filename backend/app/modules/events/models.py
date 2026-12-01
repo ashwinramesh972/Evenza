@@ -49,6 +49,10 @@ class Event(TimestampMixin, db.Model):
     decided_by = db.Column(db.String(64))  # "auto" or the admin's user id
     rejection_reason = db.Column(db.String(500))
     cancelled_at = db.Column(db.DateTime(timezone=True))
+    cancel_reason = db.Column(db.String(500))
+    # what the host owes for a late cancellation of a paid event (charged in step 5)
+    cancellation_fee = db.Column(db.Numeric(10, 2))
+    completed_at = db.Column(db.DateTime(timezone=True))
     deleted_at = db.Column(db.DateTime(timezone=True))
 
     checks = db.relationship("EventReviewCheck", back_populates="event", cascade="all, delete-orphan",

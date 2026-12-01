@@ -23,6 +23,8 @@ export const mapEvent = (e) => ({
   decidedAt: e.decided_at,
   decidedBy: e.decided_by,
   rejectionReason: e.rejection_reason,
+  cancelReason: e.cancel_reason ?? null,
+  cancellationFee: e.cancellation_fee != null ? Number(e.cancellation_fee) : null,
   createdAt: e.created_at,
   checks: (e.checks || []).map((c) => ({
     code: c.rule_code, passed: c.passed, message: c.message, actual: c.actual, expected: c.expected, runAt: c.run_at,
@@ -74,7 +76,23 @@ export const submitEvent = async (id) => {
   const res = await post(`/events/${id}/submit`);
   return { event: mapEvent(res.data), message: res.message };
 };
-export const cancelEvent = async (id) => mapEvent((await post(`/events/${id}/cancel`)).data);
+const mapTerms = (t) => ({
+  hoursLeft: t.hours_left,
+  feePercent: t.fee_percent,
+  fee: Number(t.fee),
+  currency: t.currency,
+  paidSeats: t.paid_seats,
+  attendees: t.attendees,
+  cancellations: t.cancellations,
+  warning: t.warning ?? null,
+  flagged: !!t.flagged,
+  attendeesNotified: t.attendees_notified ?? null,
+});
+export const cancelPreview = async (id) => mapTerms((await get(`/events/${id}/cancel-preview`)).data);
+export const cancelEvent = async (id, reason) => {
+  const { data } = await post(`/events/${id}/cancel`, { reason: reason || null });
+  return { event: mapEvent(data.event), terms: mapTerms(data.cancellation) };
+};
 
 // --- admin ---
 export const adminEvents = async (opts) => mapPage(await get("/admin/events", { params: listParams(opts) }));

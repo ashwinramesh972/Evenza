@@ -1,6 +1,9 @@
 from flask import g, request
 
 from app.modules.events.schemas import (
+    cancel_schema,
+    cancel_terms_schema,
+    event_detail_schema,
     event_filters_schema,
     event_input_schema,
     owner_event_schema,
@@ -36,8 +39,9 @@ class EventController:
             "events": public_events_schema.dump(page.items), "pagination": page_meta(page)})
 
     def get(self, event_id):
-        event, manages = self.service.get_visible(event_id, g.user)
-        schema = owner_event_schema if manages else public_event_schema
+        # a private event's id is only handed out via its code, so knowing the id is enough to see it
+        event, manages = self.service.get_visible(event_id, g.user, allow_private=True)
+        schema = owner_event_schema if manages else event_detail_schema
         return api_response("success", "Event fetched", schema.dump(event))
 
     def get_by_code(self, code):
@@ -63,9 +67,15 @@ class EventController:
         message = "Event approved and live" if event.status == "approved" else "Sent for review"
         return api_response("success", message, owner_event_schema.dump(event))
 
+    def cancel_preview(self, event_id):
+        terms = self.service.cancel_preview(g.user, event_id)
+        return api_response("success", "Cancellation terms", cancel_terms_schema.dump(terms))
+
     def cancel(self, event_id):
-        event = self.service.cancel(g.user, event_id)
-        return api_response("success", "Event cancelled", owner_event_schema.dump(event))
+        data = load(cancel_schema, request.get_json(silent=True))
+        event, terms = self.service.cancel(g.user, event_id, data.get("reason"))
+        return api_response("success", "Event cancelled", {
+            "event": owner_event_schema.dump(event), "cancellation": cancel_terms_schema.dump(terms)})
 
     def list_mine(self):
         params, filters = list_params("starts_at", default_order="desc")

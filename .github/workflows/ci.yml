@@ -8,6 +8,16 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: evenza
+          POSTGRES_PASSWORD: evenza
+          POSTGRES_DB: core_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U evenza" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -20,7 +30,11 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
-      - run: pytest -q
+      - run: pytest -q  # SQLite, fast
+      - name: pytest on Postgres (includes the last-seat race test)
+        run: pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://evenza:evenza@localhost:5432/core_test
       - run: docker build -t evenza-backend .
 
   frontend:
