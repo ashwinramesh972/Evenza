@@ -4,6 +4,7 @@ import ChatBubbleOutline from "@mui/icons-material/ChatBubbleOutline";
 import ConfirmationNumberOutlined from "@mui/icons-material/ConfirmationNumberOutlined";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import ExploreOutlined from "@mui/icons-material/ExploreOutlined";
+import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import GridViewOutlined from "@mui/icons-material/GridViewOutlined";
 import GroupOutlined from "@mui/icons-material/GroupOutlined";
 import InsightsOutlined from "@mui/icons-material/InsightsOutlined";
@@ -48,7 +49,10 @@ function navFor(user) {
         { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
         { label: "Analytics", icon: <InsightsOutlined />, soon: true },
       ] },
-      { section: "Manage", items: [{ to: "/admin/users", label: "Users", icon: <GroupOutlined /> }] },
+      { section: "Manage", items: [
+        { to: "/admin/users", label: "Users", icon: <GroupOutlined /> },
+        { to: "/admin/host-flags", label: "Flagged hosts", icon: <FlagOutlined /> },
+      ] },
     ];
   }
   if (hasRole(user, ROLES.CREATOR)) {
@@ -57,6 +61,7 @@ function navFor(user) {
         { to: "/host", label: "Overview", icon: <GridViewOutlined />, end: true },
         { to: "/host/events", label: "My events", icon: <CalendarMonthOutlined /> },
         { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
+        { to: "/tickets", label: "My tickets", icon: <ConfirmationNumberOutlined /> },
         { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
       ] },
     ];
@@ -65,7 +70,7 @@ function navFor(user) {
     { section: "Workspace", items: [
       { to: "/home", label: "Overview", icon: <GridViewOutlined />, end: true },
       { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
-      { label: "My tickets", icon: <ConfirmationNumberOutlined />, soon: true },
+      { to: "/tickets", label: "My tickets", icon: <ConfirmationNumberOutlined /> },
       { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
     ] },
   ];
