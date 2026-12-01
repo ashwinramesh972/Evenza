@@ -1,11 +1,15 @@
 import { lazy } from "react";
 
 const BrowseEventsPage = lazy(() => import("./pages/BrowseEventsPage"));
+const EventDetailPage = lazy(() => import("./pages/EventDetailPage"));
 const EventFormPage = lazy(() => import("./pages/EventFormPage"));
 const MyEventsPage = lazy(() => import("./pages/MyEventsPage"));
 
 // any logged-in user
-export const browseRoutes = [{ path: "events", element: <BrowseEventsPage /> }];
+export const browseRoutes = [
+  { path: "events", element: <BrowseEventsPage /> },
+  { path: "events/:id", element: <EventDetailPage /> },
+];
 
 // hosts
 export const hostEventRoutes = [

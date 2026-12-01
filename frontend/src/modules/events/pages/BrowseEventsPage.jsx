@@ -14,6 +14,7 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Link as RouterLink } from "react-router-dom";
 
 import { errorMessage } from "../../../services/api";
 import EmptyState from "../../../shared/components/EmptyState";
@@ -32,7 +33,9 @@ function useDebounced(value, ms = 300) {
 function EventCard({ event }) {
   const date = new Date(event.startsAt);
   return (
-    <Card sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.5, height: "100%" }}>
+    <Card component={RouterLink} to={`/events/${event.id}`} aria-label={event.title}
+      sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.5, height: "100%", textDecoration: "none",
+        transition: "background-color .15s", "&:hover": { bgcolor: "ev.sunken" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
         <Box sx={{ textAlign: "center", minWidth: 48, py: 0.75, borderRadius: "12px", bgcolor: "ev.orangeTint" }}>
           <Typography variant="caption" sx={{ color: brand.orange700, display: "block", textTransform: "uppercase" }}>
@@ -80,7 +83,7 @@ export default function BrowseEventsPage() {
 
   return (
     <>
-      <PageHeader title="Browse events" subtitle="Upcoming public events. Joining and tickets open in the next update." />
+      <PageHeader title="Browse events" subtitle="Upcoming public events. Open one to join or get a ticket." />
 
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2 }}>
         <TextField size="small" placeholder="Search events" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
