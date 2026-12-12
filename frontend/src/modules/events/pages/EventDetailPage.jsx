@@ -10,6 +10,7 @@ import PageHeader from "../../../shared/components/PageHeader";
 import SectionCard from "../../../shared/components/ui/SectionCard";
 import StatusPill from "../../../shared/components/ui/StatusPill";
 import JoinPanel from "../../tickets/components/JoinPanel";
+import AddToCalendar from "../components/AddToCalendar";
 import { EventStatusPill } from "../components/EventBits";
 import { formatPrice, formatWhen, typeLabel } from "../data/eventOptions";
 import { getEvent } from "../services/eventsService";
@@ -41,6 +42,7 @@ export default function EventDetailPage() {
           <>
             {event.status && event.status !== "approved" && <EventStatusPill status={event.status} />}
             <StatusPill variant={event.isPaid ? "outlined" : "soft"} tone="success">{formatPrice(event)}</StatusPill>
+            {event.status !== "cancelled" && <AddToCalendar event={event} />}
           </>
         )}
       />
