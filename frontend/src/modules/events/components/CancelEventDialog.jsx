@@ -14,10 +14,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { errorMessage } from "../../../services/api";
+import { formatMoney } from "../data/eventOptions";
 import { cancelPreview } from "../services/eventsService";
 
-const money = (amount, currency) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR", maximumFractionDigits: 2 }).format(amount);
 
 /** Confirm dialog that shows what cancelling costs before the host commits to it. */
 export default function CancelEventDialog({ eventId, open, onClose, onConfirm, pending }) {
@@ -41,7 +40,7 @@ export default function CancelEventDialog({ eventId, open, onClose, onConfirm, p
             {t.fee > 0 ? (
               <Alert severity="warning">
                 It starts in {Math.floor(t.hoursLeft)} hours, so a late cancellation fee applies:{" "}
-                <strong>{t.feePercent}% of the ticket price × {t.paidSeats} paid {t.paidSeats === 1 ? "ticket" : "tickets"} = {money(t.fee, t.currency)}</strong>.
+                <strong>{t.feePercent}% of the ticket price × {t.paidSeats} paid {t.paidSeats === 1 ? "ticket" : "tickets"} = {formatMoney(t.fee, t.currency)}</strong>.
               </Alert>
             ) : t.feePercent > 0 ? (
               <Alert severity="info">It's within {t.feePercent === 100 ? 24 : t.feePercent === 75 ? 48 : 72} hours of the start, but no tickets are paid for, so there's no fee.</Alert>
@@ -55,7 +54,7 @@ export default function CancelEventDialog({ eventId, open, onClose, onConfirm, p
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button variant="outlined" onClick={onClose}>Keep it</Button>
         <Button variant="contained" color="error" disabled={!t || pending} onClick={() => onConfirm(reason.trim())}>
-          {pending ? "Cancelling…" : t?.fee > 0 ? `Cancel and pay ${money(t.fee, t.currency)}` : "Cancel event"}
+          {pending ? "Cancelling…" : t?.fee > 0 ? `Cancel and pay ${formatMoney(t.fee, t.currency)}` : "Cancel event"}
         </Button>
       </DialogActions>
     </Dialog>
