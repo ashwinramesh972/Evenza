@@ -1,7 +1,7 @@
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import { Alert, Box, Button, Skeleton, Typography } from "@mui/material";
+import { Alert, Box, Button, Link, Skeleton, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink, useParams } from "react-router-dom";
 
@@ -9,6 +9,7 @@ import { errorMessage } from "../../../services/api";
 import PageHeader from "../../../shared/components/PageHeader";
 import SectionCard from "../../../shared/components/ui/SectionCard";
 import StatusPill from "../../../shared/components/ui/StatusPill";
+import ReviewsSection from "../../reviews/components/ReviewsSection";
 import JoinPanel from "../../tickets/components/JoinPanel";
 import AddToCalendar from "../components/AddToCalendar";
 import { EventStatusPill } from "../components/EventBits";
@@ -37,12 +38,13 @@ export default function EventDetailPage() {
       <Button component={RouterLink} to="/events" startIcon={<ArrowBack />} sx={{ mb: 1, ml: -1 }}>Browse events</Button>
       <PageHeader
         title={event.title}
-        subtitle={`${typeLabel(event.type)} · hosted by ${event.creatorName}`}
+        subtitle={<>{typeLabel(event.type)} · hosted by{" "}
+          <Link component={RouterLink} to={`/hosts/${event.creatorId}`} underline="always" color="inherit">{event.creatorName}</Link></>}
         actions={(
           <>
             {event.status && event.status !== "approved" && <EventStatusPill status={event.status} />}
             <StatusPill variant={event.isPaid ? "outlined" : "soft"} tone="success">{formatPrice(event)}</StatusPill>
-            {event.status !== "cancelled" && <AddToCalendar event={event} />}
+            {event.status === "approved" && <AddToCalendar event={event} />}
           </>
         )}
       />
@@ -64,6 +66,7 @@ export default function EventDetailPage() {
           ? <Alert severity="warning">The host cancelled this event{event.cancelReason ? `: ${event.cancelReason}` : "."}</Alert>
           : <JoinPanel event={event} />}
       </Box>
+      {event.status !== "cancelled" && <Box sx={{ mt: 2, maxWidth: { lg: "calc(100% - 376px)" } }}><ReviewsSection eventId={event.id} /></Box>}
     </>
   );
 }

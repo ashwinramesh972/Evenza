@@ -108,8 +108,8 @@ celery -A make_celery beat --loglevel=info     # the schedule
 - [x] Joining, waitlist, emails — race-safe seats, held seats for paid events, waitlist promotion, cancellation fees, Celery
 - [x] QR tickets + door check-in, in-app notifications, reminders + calendar export
 - [ ] Payments service (Stripe)
+- [x] Profiles, reviews, community feed, ban appeals (appeals live in auth-service)
 - [ ] Realtime chat
-- [ ] Community posts + reviews
 - [ ] Admin analytics
 - [ ] Tests, docs, deploy
 - [ ] Event recommendations (pgvector)
