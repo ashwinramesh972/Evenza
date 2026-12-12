@@ -13,6 +13,8 @@ export const mapTicket = (t) => ({
   cancelledAt: t.cancelled_at ?? null,
   cancelReason: t.cancel_reason ?? null,
   refundDue: !!t.refund_due,
+  checkedInAt: t.checked_in_at ?? null,
+  qrToken: t.qr_token ?? null,
   createdAt: t.created_at,
   event: t.event ? mapEvent(t.event) : null,
 });
@@ -27,7 +29,25 @@ export const mapGuest = (g) => ({
   joinedAt: g.created_at,
   cancelReason: g.cancel_reason ?? null,
   refundDue: !!g.refund_due,
+  checkedInAt: g.checked_in_at ?? null,
 });
+
+const mapScanGuest = (g) => ({ id: g.id, name: g.user_name, status: g.status, checkedInAt: g.checked_in_at ?? null });
+
+// at the door: { token } from a QR, or { ticketId } from the guest list
+export const checkIn = async (eventId, { token, ticketId }) => {
+  const res = await post(`/events/${eventId}/check-in`, token ? { token } : { ticket_id: ticketId });
+  return { result: res.data.result, guest: mapScanGuest(res.data.guest), message: res.message };
+};
+
+export const doorSummary = async (eventId) => {
+  const { data } = await get(`/events/${eventId}/door`);
+  const s = data.summary;
+  return {
+    summary: { confirmed: s.confirmed, checkedIn: s.checked_in, notArrived: s.not_arrived, noShows: s.no_shows, started: s.started },
+    recent: data.recent.map(mapScanGuest),
+  };
+};
 
 export const getAvailability = async (eventId) => {
   const { data } = await get(`/events/${eventId}/availability`);

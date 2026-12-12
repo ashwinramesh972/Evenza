@@ -1,5 +1,6 @@
-from flask import g, request
+from flask import Response, current_app, g, request
 
+from app.modules.events.calendar import event_ics
 from app.modules.events.schemas import (
     cancel_schema,
     cancel_terms_schema,
@@ -66,6 +67,13 @@ class EventController:
         event = self.service.submit(g.user, event_id)
         message = "Event approved and live" if event.status == "approved" else "Sent for review"
         return api_response("success", message, owner_event_schema.dump(event))
+
+    def calendar(self, event_id):
+        event, _ = self.service.get_visible(event_id, g.user, allow_private=True)
+        body = event_ics(event, current_app.config["APP_URL"])
+        slug = "".join(c if c.isalnum() else "-" for c in event.title.lower()).strip("-")[:40] or "event"
+        return Response(body, mimetype="text/calendar",
+                        headers={"Content-Disposition": f'attachment; filename="{slug}.ics"'})
 
     def cancel_preview(self, event_id):
         terms = self.service.cancel_preview(g.user, event_id)

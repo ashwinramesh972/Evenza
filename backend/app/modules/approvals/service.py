@@ -123,6 +123,8 @@ class ApprovalService:
         event.decided_by = str(admin_id)
         event.decided_at = utcnow()
         event.rejection_reason = None
+        self._tell_host(event, "event.approved", f"{event.title} is live",
+                        "An admin approved it — people can find and join it now.")
         db.session.commit()
         return event
 
@@ -132,8 +134,15 @@ class ApprovalService:
         event.decided_by = str(admin_id)
         event.decided_at = utcnow()
         event.rejection_reason = reason
+        self._tell_host(event, "event.rejected", f"{event.title} wasn't approved", reason)
         db.session.commit()
         return event
+
+    @staticmethod
+    def _tell_host(event, kind, title, body):
+        from app.modules.notifications.service import notification_service
+
+        notification_service.add(event.creator_id, kind, title, body, f"/host/events/{event.id}")
 
     def recheck(self, event_id):
         event = self._pending_event(event_id)

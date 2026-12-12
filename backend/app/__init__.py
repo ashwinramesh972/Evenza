@@ -38,6 +38,7 @@ def register_blueprints(app):
     from app.health import health_bp
     from app.modules.approvals.routes import approvals_bp
     from app.modules.events.routes import events_bp, my_events_bp
+    from app.modules.notifications.routes import notifications_bp
     from app.modules.participants.routes import tickets_bp
 
     app.register_blueprint(health_bp)
@@ -45,6 +46,7 @@ def register_blueprints(app):
     app.register_blueprint(my_events_bp, url_prefix="/me")
     app.register_blueprint(approvals_bp, url_prefix="/admin")
     app.register_blueprint(tickets_bp)
+    app.register_blueprint(notifications_bp, url_prefix="/me/notifications")
 
 
 def register_cli(app):

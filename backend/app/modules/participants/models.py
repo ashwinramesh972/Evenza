@@ -43,4 +43,9 @@ class Participant(TimestampMixin, db.Model):
     cancelled_at = db.Column(db.DateTime(timezone=True))
     cancel_reason = db.Column(db.String(300))
 
+    checked_in_at = db.Column(db.DateTime(timezone=True))  # scanned at the door
+    checked_in_by = db.Column(db.String(64))  # who scanned it (host / admin user id)
+    reminded_24h_at = db.Column(db.DateTime(timezone=True))
+    reminded_1h_at = db.Column(db.DateTime(timezone=True))
+
     event = db.relationship("Event")

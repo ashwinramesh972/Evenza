@@ -9,8 +9,9 @@ import theme from "../theme";
 /**
  * Renders `ui` at `path` with a fake auth context.
  * `routes` lets a test add destination pages to assert redirects.
+ * `pattern` is the route path for `ui` when it reads URL params, e.g. "/host/events/:id".
  */
-export function renderWithProviders(ui, { auth = {}, path = "/", routes = [] } = {}) {
+export function renderWithProviders(ui, { auth = {}, path = "/", pattern, routes = [] } = {}) {
   const authValue = {
     user: null,
     status: "anonymous",
@@ -29,7 +30,7 @@ export function renderWithProviders(ui, { auth = {}, path = "/", routes = [] } =
         <AuthContext.Provider value={authValue}>
           <MemoryRouter initialEntries={[path]}>
             <Routes>
-              <Route path={path.split("?")[0]} element={ui} />
+              <Route path={pattern ?? path.split("?")[0]} element={ui} />
               {routes.map(([p, el]) => <Route key={p} path={p} element={el} />)}
             </Routes>
           </MemoryRouter>

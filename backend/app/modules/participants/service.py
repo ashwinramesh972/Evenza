@@ -10,6 +10,7 @@ import uuid
 from datetime import timedelta
 
 from flask import current_app
+from itsdangerous import BadSignature, URLSafeSerializer
 
 from app.extensions import db
 from app.modules.events.models import EventStatus
@@ -63,6 +64,7 @@ class ParticipantService:
             ticket = self.repo.add(status=TicketStatus.WAITLISTED, waitlist_position=position, **fields)
             emails.append(("waitlisted", ticket, {"position": self.repo.waitlist_rank(ticket)}))
 
+        self._record(event, emails)
         db.session.commit()
         self._send(event, emails)
         return ticket
@@ -83,6 +85,7 @@ class ParticipantService:
         db.session.flush()
         emails = self._promote_next(event, now) if frees_seat else []
 
+        self._record(event, emails)
         db.session.commit()
         self._send(event, emails)
         return ticket
@@ -103,8 +106,10 @@ class ParticipantService:
         ticket.confirmed_at = utcnow()
         ticket.held_until = None
         ticket.payment_ref = payment_ref
+        emails = [("confirmed", ticket, {})]
+        self._record(ticket.event, emails)
         db.session.commit()
-        self._send(ticket.event, [("confirmed", ticket, {})])
+        self._send(ticket.event, emails)
         return ticket
 
     def fake_pay(self, user, ticket_id):
@@ -125,9 +130,93 @@ class ParticipantService:
             event = self.events.get_for_update(event_id)
             emails = self._release_expired(event, utcnow())
             released += sum(1 for kind, _, _ in emails if kind == "hold_expired")
+            self._record(event, emails)
             db.session.commit()
             self._send(event, emails)
         return released
+
+    # --- the door: QR codes and check-in ---
+
+    @staticmethod
+    def _signer():
+        return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="evenza-ticket-qr")
+
+    def qr_token(self, ticket):
+        """What the QR code holds: the ticket id, signed so it can't be made up or edited."""
+        return self._signer().dumps(str(ticket.id))
+
+    def check_in(self, user, event_id, token=None, ticket_id=None):
+        """Scan (token) or manual from the guest list (ticket_id). A second scan doesn't fail loudly —
+        it returns already_checked_in with the time, so the person at the door knows what happened."""
+        event = self.events.get(_uuid(event_id, "Event"))
+        if not event or not (user.is_admin or str(event.creator_id) == str(user.id)):
+            raise ApiError("Event not found", 404)
+
+        if token is not None:
+            try:
+                ticket_id = self._signer().loads(token)
+            except BadSignature as err:
+                raise ApiError("That isn't an Evenza ticket", 400) from err
+        ticket = self.repo.get_for_update(_uuid(ticket_id, "Ticket"))
+        if not ticket or ticket.event_id != event.id:
+            raise ApiError("This ticket is for a different event", 409)
+
+        now = utcnow()
+        opens = as_utc(event.starts_at) - timedelta(hours=current_app.config["CHECK_IN_OPENS_HOURS"])
+        ends = as_utc(event.ends_at) if event.ends_at else as_utc(event.starts_at) + timedelta(hours=12)
+        if event.status not in (EventStatus.APPROVED, EventStatus.COMPLETED) or now < opens or now > ends:
+            raise ApiError(f"Check-in is open from {current_app.config['CHECK_IN_OPENS_HOURS']} hours before "
+                           "the start until the event ends", 409)
+        if ticket.checked_in_at:
+            return ticket, "already_checked_in"
+        if ticket.status != TicketStatus.CONFIRMED:
+            raise ApiError(f"{ticket.user_name}'s ticket is {ticket.status.replace('_', ' ')}, not confirmed", 409,
+                           {"guest": ticket.user_name, "status": ticket.status})
+
+        ticket.checked_in_at = now
+        ticket.checked_in_by = str(user.id)
+        db.session.commit()
+        return ticket, "checked_in"
+
+    def door_summary(self, user, event_id):
+        event = self.events.get(_uuid(event_id, "Event"))
+        if not event or not (user.is_admin or str(event.creator_id) == str(user.id)):
+            raise ApiError("Event not found", 404)
+        counts = self.repo.counts(event.id)
+        confirmed = counts.get(TicketStatus.CONFIRMED, 0)
+        checked_in = self.repo.checked_in_count(event.id)
+        started = as_utc(event.starts_at) <= utcnow()
+        return event, {
+            "confirmed": confirmed,
+            "checked_in": checked_in,
+            "not_arrived": max(confirmed - checked_in, 0),
+            # only meaningful once the event has finished
+            "no_shows": max(confirmed - checked_in, 0) if event.status == EventStatus.COMPLETED else None,
+            "started": started,
+        }, self.repo.recent_check_ins(event.id, 10)
+
+    # --- reminders (Celery beat, every 5 minutes) ---
+
+    def send_reminders(self):
+        """24 h and 1 h before the start. Someone who joins 3 hours before only gets the 1 h one."""
+        from app.modules.participants.models import Participant
+
+        now = utcnow()
+        sent = []
+        for ticket in self.repo.due_reminders(now, timedelta(0), timedelta(hours=1), Participant.reminded_1h_at):
+            ticket.reminded_1h_at = now
+            ticket.reminded_24h_at = ticket.reminded_24h_at or now  # too late for the 24 h one
+            sent.append(("reminder_1h", ticket, {}))
+        for ticket in self.repo.due_reminders(now, timedelta(hours=1), timedelta(hours=24),
+                                              Participant.reminded_24h_at):
+            ticket.reminded_24h_at = now
+            sent.append(("reminder_24h", ticket, {}))
+        for kind, ticket, extra in sent:
+            notify.ticket_notice(kind, ticket, ticket.event, **extra)
+        db.session.commit()
+        for kind, ticket, extra in sent:
+            notify.ticket_email(kind, ticket, ticket.event, **extra)
+        return len(sent)
 
     # --- host cancels the whole event (called by EventService.cancel inside its lock) ---
 
@@ -211,7 +300,14 @@ class ParticipantService:
         return emails
 
     @staticmethod
+    def _record(event, emails):
+        """Bell notifications — same transaction as the change."""
+        for kind, ticket, extra in emails:
+            notify.ticket_notice(kind, ticket, event, **extra)
+
+    @staticmethod
     def _send(event, emails):
+        """Emails — queued after the commit."""
         for kind, ticket, extra in emails:
             notify.ticket_email(kind, ticket, event, **extra)
 
