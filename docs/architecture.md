@@ -178,3 +178,42 @@ waitlisted, promoted, promoted-with-deadline, hold expired, event cancelled (wit
 
 `GET /events/<id>` now also opens private and cancelled events by id for guests (the id is only shared via
 the code or a ticket), and includes `status` so the page knows whether joining is open.
+
+## Tickets at the door, notifications, reminders (step 4b)
+
+**QR tickets.** A confirmed ticket's QR code holds the ticket id signed with the backend's `SECRET_KEY`
+(`itsdangerous`, salt `evenza-ticket-qr`) — it can't be made up or edited, and it never expires on its own:
+what matters is the ticket's status when it's scanned. Only your own confirmed tickets include `qr_token`.
+
+**Check-in** (`POST /events/<id>/check-in` with `{token}` from the scanner or `{ticket_id}` from the guest
+list): host / admin only, open from `CHECK_IN_OPENS_HOURS` (3) before the start until the end (or 12 h after the
+start). The ticket row is locked (`FOR UPDATE`), so the same QR scanned on two phones at once checks in once;
+the other gets `already_checked_in` with the time (200, not an error — the person at the door needs the name and
+time). Wrong event, cancelled / waitlisted / unpaid tickets and forged codes are refused with a clear message.
+`GET /events/<id>/door` gives checked-in vs confirmed, the last 10 arrivals, and no-shows once the event is completed.
+
+The scanner page (`/host/events/:id/check-in`) uses `qr-scanner` (BarcodeDetector where the browser has it, a
+worker otherwise) and ignores the same code for 4 s so one ticket isn't sent twice. Phones only give the camera
+to `https` or `localhost` pages.
+
+**Notifications** (`app/modules/notifications`): written in the **same transaction** as the change they describe
+(ticket confirmed, waitlisted, promoted, hold expired, event cancelled, reminders; event approved / rejected for
+hosts), so they can't go missing or describe something that was rolled back. Emails are still queued after the
+commit. The bell polls `/me/notifications/unread-count` every 30 s until realtime arrives in step 6.
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/me/notifications?unread=true` (+ `unread` count) | logged-in user |
+| GET | `/me/notifications/unread-count` | logged-in user |
+| POST | `/me/notifications/<id>/read`, `/me/notifications/read-all` | logged-in user |
+| POST | `/events/<id>/check-in` | host / admin |
+| GET | `/events/<id>/door` | host / admin |
+| GET | `/events/<id>/calendar.ics` | anyone who can see the event |
+
+**Reminders**: a beat job every 5 minutes sends a reminder 24 h before and 1 h before to confirmed guests. The
+sent time is stored on the ticket (`reminded_24h_at`, `reminded_1h_at`), so each goes once; someone who joins
+3 hours before only gets the 1 h one. Times in emails and notifications are written in `APP_TIMEZONE`
+(Asia/Kolkata).
+
+**Calendar**: `calendar.ics` is a standard iCalendar file (escaped, folded at 75 bytes, a 1 h alarm, 2 h long when
+there's no end time); the "Add to calendar" menu also builds a Google Calendar link in the browser.

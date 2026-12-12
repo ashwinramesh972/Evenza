@@ -54,7 +54,12 @@ docker compose up --build
 | http://localhost:8025 | Mailpit — every email the backend sends (ticket confirmations, waitlist, cancellations) |
 
 `worker` and `beat` run the backend's Celery jobs: sending emails, releasing seats that weren't paid for
-in time (every minute) and marking finished events completed (every 15 minutes).
+in time (every minute), reminder emails 24 h and 1 h before events (every 5 minutes) and marking
+finished events completed (every 15 minutes).
+
+**Scanning tickets on a phone:** browsers only allow the camera on `https` or `localhost`, so a phone
+opening `http://<laptop-ip>:5173` can't scan. Either tunnel it over https (for example
+`ngrok http 5173`) or check guests in by name from the guest list.
 
 Create an admin account:
 
@@ -101,7 +106,7 @@ celery -A make_celery beat --loglevel=info     # the schedule
 - [x] Frontend shell — login/register/reset, auto token refresh, dashboards per role, profile, admin users
 - [x] Events + admin approval — CRUD, private codes, auto-approval checks with a report, admin queue
 - [x] Joining, waitlist, emails — race-safe seats, held seats for paid events, waitlist promotion, cancellation fees, Celery
-- [ ] QR tickets + check-in, in-app notifications, reminders + calendar export
+- [x] QR tickets + door check-in, in-app notifications, reminders + calendar export
 - [ ] Payments service (Stripe)
 - [ ] Realtime chat
 - [ ] Community posts + reviews
