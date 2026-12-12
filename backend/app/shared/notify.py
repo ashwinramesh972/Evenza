@@ -1,6 +1,8 @@
 """Ticket emails. Always called *after* the database commit, and sent by a Celery worker,
 so a slow mail server never slows down (or rolls back) a request."""
 
+from zoneinfo import ZoneInfo
+
 from flask import current_app
 
 from app.shared.models import as_utc
@@ -60,7 +62,12 @@ IN_APP = {
 
 
 def _fmt(dt):
-    return as_utc(dt).strftime("%a %d %b %Y, %H:%M UTC") if dt else ""
+    """Sat 12 Dec 2026, 11:12 AM IST — in the app's timezone (India first), not UTC."""
+    if not dt:
+        return ""
+    local = as_utc(dt).astimezone(ZoneInfo(current_app.config["APP_TIMEZONE"]))
+    hour = local.hour % 12 or 12
+    return f"{local:%a} {local.day} {local:%b %Y}, {hour}:{local:%M %p %Z}"
 
 
 def _context(participant, event, extra):

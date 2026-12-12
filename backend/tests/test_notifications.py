@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, timedelta
 
 from app.extensions import db
 from app.modules.notifications.models import Notification
@@ -128,3 +128,10 @@ def test_calendar_file(client, make_event):
 
 def test_calendar_for_hidden_event_is_404(client, make_event):
     assert client.get(f"/events/{make_event(status='draft').id}/calendar.ics").status_code == 404
+
+
+def test_times_in_messages_are_in_ist(app):
+    from datetime import datetime
+
+    from app.shared.notify import _fmt
+    assert _fmt(datetime(2026, 12, 1, 13, 30, tzinfo=UTC)) == "Tue 1 Dec 2026, 7:00 PM IST"
