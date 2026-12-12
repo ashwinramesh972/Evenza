@@ -35,6 +35,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { hasRole, ROLE_LABELS, ROLES } from "../shared/utils/roles";
 import { brand } from "../theme";
+import NotificationBell from "../modules/notifications/components/NotificationBell";
 import Logo from "./Logo";
 
 const SIDEBAR_WIDTH = 248;
@@ -175,7 +176,10 @@ export default function AppLayout() {
 
   const sidebar = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", p: 1.5, gap: 1.5 }}>
-      <Box sx={{ px: 0.5, pt: 0.5 }}><Logo size={28} /></Box>
+      <Box sx={{ px: 0.5, pt: 0.5, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Logo size={28} />
+        {desktop && <NotificationBell />}
+      </Box>
       <SearchBox />
       <Box component="nav" aria-label="Main" sx={{ flex: 1, overflowY: "auto" }}>
         {navFor(user).map((group) => (
@@ -249,6 +253,8 @@ export default function AppLayout() {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, pt: 1.5 }}>
             <IconButton edge="start" aria-label="Open menu" onClick={() => setMobileOpen(true)}><MenuIcon /></IconButton>
             <Logo size={24} />
+            <Box sx={{ flex: 1 }} />
+            <NotificationBell />
           </Box>
         )}
         <Box component="main" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, md: 3 }, maxWidth: 1320 }}>
