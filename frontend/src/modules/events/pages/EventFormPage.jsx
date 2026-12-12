@@ -34,7 +34,7 @@ import { mono } from "../../../theme";
 import { ChecksReport, EventStatusPill } from "../components/EventBits";
 import GuestList from "../../tickets/components/GuestList";
 import CancelEventDialog from "../components/CancelEventDialog";
-import { EVENT_TYPES, formatPrice, formatWhen, toLocalInput } from "../data/eventOptions";
+import { EVENT_TYPES, formatMoney, formatWhen, toLocalInput } from "../data/eventOptions";
 import {
   cancelEvent,
   createEvent,
@@ -181,7 +181,8 @@ export default function EventFormPage() {
       refresh(e);
       queryClient.invalidateQueries({ queryKey: ["guests", e.id] });
       setConfirm(null);
-      toast.success(terms.attendeesNotified ? `Event cancelled — ${terms.attendeesNotified} guests emailed` : "Event cancelled");
+      const n = terms.attendeesNotified;
+      toast.success(n ? `Event cancelled — ${n} ${n === 1 ? "guest" : "guests"} emailed` : "Event cancelled");
       if (terms.warning) toast(terms.warning, { duration: 8000 });
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -229,7 +230,7 @@ export default function EventFormPage() {
             {event.status === "cancelled" && (
               <Alert severity="info">
                 Cancelled{event.cancelReason ? `: ${event.cancelReason}` : ""}.
-                {event.cancellationFee ? ` Late cancellation fee: ${formatPrice({ ...event, price: event.cancellationFee })}.` : ""}
+                {event.cancellationFee ? ` Late cancellation fee: ${formatMoney(event.cancellationFee, event.currency)}.` : ""}
               </Alert>
             )}
             {event.status === "rejected" && event.rejectionReason && (

@@ -41,9 +41,15 @@ export const formatWhen = (iso) =>
 export const formatDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "–";
 
-export const formatPrice = (event) =>
-  !event.isPaid ? "Free"
-    : new Intl.NumberFormat("en-IN", { style: "currency", currency: event.currency || "INR", maximumFractionDigits: 0 }).format(event.price ?? 0);
+/** ₹350, ₹262.50 — paise only when there are some. */
+export const formatMoney = (amount, currency = "INR") => {
+  const value = Number(amount ?? 0);
+  const digits = Number.isInteger(value) ? 0 : 2;
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR",
+    minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+};
+
+export const formatPrice = (event) => (!event.isPaid ? "Free" : formatMoney(event.price, event.currency));
 
 /** For <input type="datetime-local">: local "YYYY-MM-DDTHH:mm". */
 export const toLocalInput = (iso) => {

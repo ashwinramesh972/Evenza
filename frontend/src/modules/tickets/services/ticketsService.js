@@ -67,8 +67,12 @@ export const payTicket = async (ticketId) => {
   return { ticket: mapTicket(res.data), message: res.message };
 };
 
-export const myTickets = async ({ when = "upcoming", page = 1, perPage = 20 } = {}) => {
-  const { data } = await get("/me/tickets", { params: { when, page, per_page: perPage } });
+export const ACTIVE_TICKETS = ["confirmed", "pending_payment", "waitlisted"];
+
+export const myTickets = async ({ when = "upcoming", status, page = 1, perPage = 20 } = {}) => {
+  const params = { when, page, per_page: perPage };
+  if (status?.length) params.status = status.join(",");
+  const { data } = await get("/me/tickets", { params });
   return { tickets: data.tickets.map(mapTicket), pagination: data.pagination };
 };
 

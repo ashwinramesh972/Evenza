@@ -52,7 +52,7 @@ export default function CommunityPage() {
       <Box sx={{ display: "grid", gap: 2 }}>
         <Composer />
         {query.isLoading && [0, 1].map((i) => <Skeleton key={i} variant="rounded" height={140} sx={{ borderRadius: "20px" }} />)}
-        {posts.map((p) => <PostCard key={`${p.id}-${p.likes}-${p.comments}-${p.editedAt}`} post={p} />)}
+        {posts.map((p) => <PostCard key={p.id} post={p} />)}
         {!query.isLoading && posts.length === 0 && (
           <Card><EmptyState icon={<ForumOutlined />} title="No posts yet">Be the first — say hi or ask who's going where.</EmptyState></Card>
         )}

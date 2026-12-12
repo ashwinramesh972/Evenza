@@ -12,8 +12,18 @@ export const mapUser = (u) => ({
   createdAt: u.created_at,
 });
 
+// A hint, not a secret: "this browser had a session", so a logged-out visit doesn't fire a refresh
+// that can only answer 401. The refresh cookie itself is httpOnly and is what actually decides.
+const HINT = "evenza.session";
+const hint = {
+  set: () => { try { localStorage.setItem(HINT, "1"); } catch { /* storage blocked */ } },
+  clear: () => { try { localStorage.removeItem(HINT); } catch { /* storage blocked */ } },
+  has: () => { try { return localStorage.getItem(HINT) === "1"; } catch { return true; } },
+};
+
 const startSession = (data) => {
   setAccessToken(data.access_token);
+  hint.set();
   return mapUser(data.user);
 };
 
@@ -26,19 +36,29 @@ export const register = async ({ fullName, email, password, role }) =>
   );
 
 /** Restores a session after a page reload using the refresh cookie. */
-export const restoreSession = async () => mapUser((await refreshAccessToken()).user);
+export const restoreSession = async () => {
+  if (!hint.has()) throw new Error("no session");
+  try {
+    return mapUser((await refreshAccessToken()).user);
+  } catch (err) {
+    hint.clear();
+    throw err;
+  }
+};
 
 export const logout = async () => {
   try {
     await post("/auth/logout");
   } finally {
     setAccessToken(null);
+    hint.clear();
   }
 };
 
 export const logoutEverywhere = async () => {
   await post("/auth/logout-all");
   setAccessToken(null);
+  hint.clear();
 };
 
 export const forgotPassword = (email) => post("/auth/password/forgot", { email });
