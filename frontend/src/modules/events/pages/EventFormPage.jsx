@@ -1,5 +1,6 @@
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import ContentCopy from "@mui/icons-material/ContentCopy";
+import QrCodeScanner from "@mui/icons-material/QrCodeScanner";
 import {
   Alert,
   Box,
@@ -205,6 +206,11 @@ export default function EventFormPage() {
             <EventStatusPill status={event.status} />
             {event.status === "draft" && <Button variant="outlined" color="error" onClick={() => setConfirm("delete")}>Delete</Button>}
             {["pending", "approved"].includes(event.status) && <Button variant="outlined" onClick={() => setConfirm("cancel")}>Cancel event</Button>}
+            {["approved", "completed"].includes(event.status) && (
+              <Button variant="contained" color="secondary" startIcon={<QrCodeScanner />} component={RouterLink} to={`/host/events/${event.id}/check-in`}>
+                Check-in
+              </Button>
+            )}
             {editable && (
               <Button variant="contained" color="secondary" onClick={() => submit.mutate()} disabled={submit.isPending}>
                 {submit.isPending ? "Checking…" : event.status === "rejected" ? "Resubmit" : "Submit for review"}
@@ -256,7 +262,7 @@ export default function EventFormPage() {
       </Box>
 
       {!isNew && ["approved", "cancelled", "completed"].includes(event.status) && (
-        <Box sx={{ mt: 2 }}><GuestList eventId={event.id} /></Box>
+        <Box sx={{ mt: 2 }}><GuestList eventId={event.id} canCheckIn={event.status !== "cancelled"} /></Box>
       )}
 
       <Dialog open={confirm === "delete"} onClose={() => setConfirm(null)} maxWidth="xs" fullWidth>
