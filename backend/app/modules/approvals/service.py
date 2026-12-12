@@ -64,6 +64,8 @@ class ApprovalService:
         return {r.code: (r.enabled, r.threshold) for r in self.repo.rules()}
 
     def build_context(self, event, now=None):
+        from app.modules.reviews.service import review_service
+
         now = now or utcnow()
         approved, rejected = self.events.creator_history(event.creator_id, exclude_id=event.id)
         rel = self.repo.rule("reliability")
@@ -76,6 +78,7 @@ class ApprovalService:
             rejected_count=rejected,
             recent_cancellations=self.events.recent_cancellations(event.creator_id, now - timedelta(days=days)),
             overlapping=self.events.overlapping(event, start, end),
+            average_rating=review_service.host_rating_for_approval(event.creator_id),
         )
 
     def review(self, event, now=None):
