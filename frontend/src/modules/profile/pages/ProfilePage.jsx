@@ -11,6 +11,7 @@ import PasswordField from "../../../shared/components/PasswordField";
 import { ROLE_LABELS } from "../../../shared/utils/roles";
 import { required, validateNewPassword } from "../../../shared/utils/validation";
 import { changePassword, updateMe } from "../../auth/services/authService";
+import AboutForm from "../components/AboutForm";
 
 function Section({ title, description, children }) {
   return (
@@ -146,6 +147,9 @@ export default function ProfilePage() {
       <Stack spacing={3}>
         <Section title="Profile" description="How you appear to hosts and other guests.">
           <ProfileForm />
+        </Section>
+        <Section title="About you" description="A short bio and your city, shown on your host page.">
+          <AboutForm />
         </Section>
         <Section title="Password" description="Changing it logs you out everywhere else.">
           <PasswordForm />
