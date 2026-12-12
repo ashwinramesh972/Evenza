@@ -46,7 +46,7 @@ docker compose up --build
 | URL | What |
 |---|---|
 | http://localhost:5173 | **the app** (React dev server) |
-| http://localhost:8080 | gateway (what the frontend calls) |
+| http://localhost:8080 | gateway (what the frontend calls) — set `GATEWAY_PORT` in `.env` if 8080 is taken |
 | http://localhost:5000/health | evenza backend |
 | http://localhost:5001/health | auth service |
 | http://localhost:5002/health | payment service |
