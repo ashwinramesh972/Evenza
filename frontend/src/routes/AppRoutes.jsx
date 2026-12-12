@@ -10,6 +10,7 @@ import { adminRoutes } from "../modules/admin/routes";
 import { guestRoutes, openRoutes } from "../modules/auth/routes";
 import { adminDashboardRoutes, creatorRoutes, joinerRoutes } from "../modules/dashboard/routes";
 import { browseRoutes, hostEventRoutes } from "../modules/events/routes";
+import { communityRoutes } from "../modules/community/routes";
 import { profileRoutes } from "../modules/profile/routes";
 import { ticketRoutes } from "../modules/tickets/routes";
 import { homePathFor, ROLES } from "../shared/utils/roles";
@@ -33,6 +34,7 @@ export default function AppRoutes() {
             ...profileRoutes,
             ...browseRoutes,
             ...ticketRoutes,
+            ...communityRoutes,
             { element: <RequireAuth roles={[ROLES.JOINER]} />, children: joinerRoutes },
             { element: <RequireAuth roles={[ROLES.CREATOR]} />, children: [...creatorRoutes, ...hostEventRoutes] },
             { element: <RequireAuth roles={[ROLES.ADMIN]} />, children: [...adminDashboardRoutes, ...adminRoutes] },

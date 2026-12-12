@@ -5,6 +5,7 @@ import ConfirmationNumberOutlined from "@mui/icons-material/ConfirmationNumberOu
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import ExploreOutlined from "@mui/icons-material/ExploreOutlined";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
+import ForumOutlined from "@mui/icons-material/ForumOutlined";
 import GridViewOutlined from "@mui/icons-material/GridViewOutlined";
 import GroupOutlined from "@mui/icons-material/GroupOutlined";
 import InsightsOutlined from "@mui/icons-material/InsightsOutlined";
@@ -48,6 +49,7 @@ function navFor(user) {
         { to: "/admin", label: "Overview", icon: <GridViewOutlined />, end: true },
         { to: "/admin/approvals", label: "Approvals", icon: <AdminPanelSettingsOutlined /> },
         { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
+        { to: "/community", label: "Community", icon: <ForumOutlined /> },
         { label: "Analytics", icon: <InsightsOutlined />, soon: true },
       ] },
       { section: "Manage", items: [
@@ -63,6 +65,7 @@ function navFor(user) {
         { to: "/host/events", label: "My events", icon: <CalendarMonthOutlined /> },
         { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
         { to: "/tickets", label: "My tickets", icon: <ConfirmationNumberOutlined /> },
+        { to: "/community", label: "Community", icon: <ForumOutlined /> },
         { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
       ] },
     ];
@@ -72,6 +75,7 @@ function navFor(user) {
       { to: "/home", label: "Overview", icon: <GridViewOutlined />, end: true },
       { to: "/events", label: "Browse events", icon: <ExploreOutlined /> },
       { to: "/tickets", label: "My tickets", icon: <ConfirmationNumberOutlined /> },
+      { to: "/community", label: "Community", icon: <ForumOutlined /> },
       { label: "Messages", icon: <ChatBubbleOutline />, soon: true },
     ] },
   ];
