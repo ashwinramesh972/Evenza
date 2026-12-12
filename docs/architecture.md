@@ -217,3 +217,41 @@ sent time is stored on the ticket (`reminded_24h_at`, `reminded_1h_at`), so each
 
 **Calendar**: `calendar.ics` is a standard iCalendar file (escaped, folded at 75 bytes, a 1 h alarm, 2 h long when
 there's no end time); the "Add to calendar" menu also builds a Google Calendar link in the browser.
+
+## Profiles, reviews, community, appeals
+
+**Profiles** (`app/modules/profiles`): Evenza keeps a bio and city per user; name and email stay in auth-service
+(the name is copied from the token whenever the person opens their profile). `GET /users/<id>/profile` is the public
+host page: bio, events hosted, rating, upcoming and past public events. It works for hosts who never opened their
+profile (the name falls back to their latest event).
+
+**Reviews** (`app/modules/reviews`): 1–5 stars + optional comment, one per person per event (unique constraint — two
+tabs submitting at once get a clean 409). Who can review: a confirmed ticket, after the event ended, **checked in at the
+door** — or, if the host never used check-in for that event, any confirmed guest. The response says why someone can't
+review, so the page can show it. The host's average across all their events is on their profile, and feeds the
+`rating` auto-approval check once they have **3 or more** reviews (one bad night shouldn't decide it). Authors edit and
+delete their own; admins can delete any.
+
+**Community** (`app/modules/community`): posts (500 chars, optionally about a public event), likes and comments
+(250 chars). The feed is one query with like / comment counts and "liked by me" as correlated subqueries — no N+1.
+Likes are safe to repeat (`PUT` / `DELETE`, the primary key is post + user). Deleting hides (`deleted_at`). Comment
+delete: the commenter, the post's author, or an admin. Text only for now — images wait for storage.
+
+**Ban appeals** live in **auth-service** (bans live there, and every project using auth-service gets them). A banned
+user can't log in, so `POST /appeals` takes email + password + message. One open appeal at a time, 7 days after a
+rejection. Admins: `GET /appeals`, `POST /appeals/<id>/accept` (unbans, emails) or `/reject`. In Evenza the login page
+shows an **Appeal** button on the "banned" error, and admins get an **Appeals** inbox.
+
+| Method | Path | Who |
+|---|---|---|
+| GET / PATCH | `/me/profile` | logged-in user |
+| GET | `/users/<id>/profile` | anyone |
+| GET / POST | `/events/<id>/reviews` | anyone / eligible attendee |
+| PATCH / DELETE | `/reviews/<id>` | author (delete: admin too) |
+| GET / POST | `/posts?event_id=&user_id=` | anyone / logged in |
+| PATCH / DELETE | `/posts/<id>` | author (delete: admin too) |
+| PUT / DELETE | `/posts/<id>/like` | logged in |
+| GET / POST | `/posts/<id>/comments` | anyone / logged in |
+| DELETE | `/comments/<id>` | commenter, post author, admin |
+| POST | `/api/auth/appeals`, `/api/auth/appeals/status` | banned user (email + password) |
+| GET, POST | `/api/auth/appeals`, `/api/auth/appeals/<id>/accept\|reject` | admin |
