@@ -53,7 +53,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <AuthLayout title="Choose a new password" subtitle="You'll be logged out of every other device.">
+    <AuthLayout title="Choose a new password" subtitle="You'll be logged out of every other device">
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Stack spacing={2.5}>
           {formError && (

@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" subtitle="Everyone with an Evenza account." />
+      <PageHeader title="Users" subtitle="Everyone with an Evenza account" />
 
       {query.isError && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(query.error)}</Alert>}
 

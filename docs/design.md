@@ -349,6 +349,21 @@ Only meaningful motion (refs show subtle, quick transitions):
 
 ---
 
+## 9b. Polish rules (from an unslop audit, Dec 2026)
+
+An audit with [unslop](https://github.com/heydamir/unslop) (by Damir Sokolovsky, CC BY 4.0) found the app mostly designed
+("light slop"), so only its findings were fixed and the palette, type and layout stayed. Rules that came out of it:
+
+- **Labels are sentence case** at normal tracking: `Workspace`, `Manage · Users`, `Dec` — no uppercase, no wide letter spacing
+  (`overline` in the theme is no longer uppercase).
+- **One accent in the chrome.** Orange marks actions. The active nav item is a quiet surface step with a hairline, not a
+  colour; blue stays for focus rings, charts and info.
+- **Titles name the page.** The overview pages are titled `Overview`, with the summary underneath — no greeting headlines.
+- **Stat cards show real numbers only.** No decorative mini bars (the old ones were made up).
+- **Copy:** no exclamation marks, no tick or emoji characters in text, short placeholders, and one-sentence headings and
+  subtitles end without a full stop (several sentences keep theirs).
+- **The logo passed** a logo-design critique (flat one-colour glyph that reads at 16 px and means something), so it stays.
+
 ## 10. Open decisions
 
 1. **Accent:** orange (recommended) or blue?

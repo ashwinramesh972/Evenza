@@ -5,11 +5,9 @@ import { Box, Button, Skeleton, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
 
-import { useAuth } from "../../../context/useAuth";
 import EmptyState from "../../../shared/components/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import SectionCard, { CardAction } from "../../../shared/components/ui/SectionCard";
-import { greeting } from "../../../shared/utils/greeting";
 import { formatWhen } from "../../events/data/eventOptions";
 import { HoldCountdown, TicketStatusPill } from "../../tickets/components/TicketBits";
 import { ACTIVE_TICKETS, myTickets } from "../../tickets/services/ticketsService";
@@ -31,7 +29,6 @@ function TicketLine({ ticket }) {
 }
 
 export default function JoinerHome() {
-  const { user } = useAuth();
   const query = useQuery({
     queryKey: ["my-tickets", { when: "upcoming", home: true }],
     queryFn: () => myTickets({ when: "upcoming", status: ACTIVE_TICKETS, perPage: 50 }),
@@ -48,7 +45,7 @@ export default function JoinerHome() {
 
   return (
     <>
-      <PageHeader greeting title={greeting(user.fullName)} subtitle={summary} />
+      <PageHeader large title="Overview" subtitle={summary} />
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "7fr 5fr" }, alignItems: "start" }}>
         <SectionCard title="Next up" subtitle="Your upcoming events"
           action={going.length > 0 && <CardAction to="/tickets">All tickets</CardAction>}>

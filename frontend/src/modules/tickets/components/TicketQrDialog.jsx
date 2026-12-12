@@ -17,7 +17,7 @@ export default function TicketQrDialog({ open, onClose, ticket, event, holder })
           </Box>
           {holder && <Typography sx={{ fontWeight: 500, mt: 2 }}>{holder}</Typography>}
           <Typography variant="body2" sx={{ color: "#5b6170" }}>
-            {ticket.checkedInAt ? "Checked in ✓" : "Show this at the door. Turn your screen brightness up."}
+            {ticket.checkedInAt ? "Checked in" : "Show this at the door. Turn your screen brightness up."}
           </Typography>
         </Box>
       </DialogContent>

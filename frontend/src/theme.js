@@ -96,7 +96,8 @@ const theme = createTheme({
     body1: { fontSize: "0.875rem", lineHeight: 1.43 },
     body2: { fontSize: "0.8125rem", lineHeight: 1.38 },
     caption: { fontSize: "0.75rem", lineHeight: 1.33, fontWeight: 500 },
-    overline: { fontSize: "0.6875rem", lineHeight: 1.45, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" },
+    // section labels: sentence case, normal tracking (no shouty uppercase)
+    overline: { fontSize: "0.75rem", lineHeight: 1.45, fontWeight: 500, letterSpacing: 0, textTransform: "none" },
     button: { textTransform: "none", fontWeight: 500, fontSize: "0.8125rem", letterSpacing: 0 },
   },
   components: {

@@ -90,7 +90,7 @@ export default function JoinPanel({ event }) {
     body = (
       <Box sx={{ display: "grid", gap: 1.5 }}>
         <Typography variant="body2" color="text.secondary">
-          {myTicket.checkedInAt ? "You're checked in. Enjoy!" : "You're going. We'll remind you the day before and an hour before."}
+          {myTicket.checkedInAt ? "You're checked in" : "You're going. We'll remind you the day before and an hour before."}
         </Typography>
         {!myTicket.checkedInAt && (
           <Button variant="contained" startIcon={<QrCode2 />} onClick={() => setShowTicket(true)}>Show ticket</Button>

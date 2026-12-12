@@ -169,9 +169,9 @@ export default function DataTable({
       {/* toolbar */}
       <Box sx={{ display: "flex", alignItems: { md: "flex-end" }, justifyContent: "space-between", gap: 2, p: 2.5, pb: 2,
         flexDirection: { xs: "column", md: "row" } }}>
-        <Box>
-          {eyebrow && <Typography variant="overline" sx={{ color: brand.blue600 }}>{eyebrow}</Typography>}
-          {title && <Typography variant="h2" component="h2" sx={{ color: "ev.ink" }}>{title}</Typography>}
+        <Box sx={{ flexShrink: 0 }}>
+          {eyebrow && <Typography variant="overline" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>{eyebrow}</Typography>}
+          {title && <Typography variant="h2" component="h2" sx={{ color: "ev.ink", whiteSpace: "nowrap" }}>{title}</Typography>}
         </Box>
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
           {toolbarExtra}
