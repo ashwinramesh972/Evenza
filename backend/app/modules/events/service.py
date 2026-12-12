@@ -150,6 +150,7 @@ class EventService:
         event.cancellation_fee = terms["fee"] if terms["fee"] else None
         if terms["flagged"]:
             self.approvals.flag_host(event, terms["cancellations"])
+        participant_service._record(event, emails)
         db.session.commit()
 
         participant_service._send(event, emails)

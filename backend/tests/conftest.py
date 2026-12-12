@@ -1,5 +1,6 @@
 import uuid
 from datetime import timedelta
+from decimal import Decimal
 
 import jwt
 import pytest
@@ -120,5 +121,19 @@ def make_history(app):
                               status="cancelled", cancelled_at=utcnow() - timedelta(days=cancelled_days_ago)))
         db.session.add_all(rows)
         db.session.commit()
+
+    return _make
+
+
+# an event straight in the database (skips create/submit/approve)
+@pytest.fixture
+def make_event(app, host):
+    def _make(capacity=2, is_paid=False, price=None, starts_in=timedelta(days=5), status="approved", **fields):
+        event = Event(creator_id=host.id, creator_name=host.name, title="Backwater Sunset Walk", venue="Marine Drive",
+                      city="Kochi", capacity=capacity, is_paid=is_paid, price=Decimal(price) if price else None,
+                      starts_at=utcnow() + starts_in, status=status, **fields)
+        db.session.add(event)
+        db.session.commit()
+        return event
 
     return _make

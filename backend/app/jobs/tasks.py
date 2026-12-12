@@ -29,3 +29,14 @@ def complete_past_events():
     if done:
         current_app.logger.info("marked %s events completed", done)
     return done
+
+
+@shared_task(name="tickets.send_reminders")
+def send_reminders():
+    """Every 5 minutes: reminder emails 24 h and 1 h before an event."""
+    from app.modules.participants.service import participant_service
+
+    sent = participant_service.send_reminders()
+    if sent:
+        current_app.logger.info("sent %s event reminders", sent)
+    return sent

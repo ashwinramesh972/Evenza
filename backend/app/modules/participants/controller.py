@@ -1,13 +1,17 @@
 from flask import g, request
 
 from app.modules.participants.schemas import (
+    check_in_schema,
     guests_schema,
     leave_schema,
+    scan_guest_schema,
+    scan_guests_schema,
     ticket_filters_schema,
     ticket_schema,
     tickets_with_event_schema,
 )
 from app.modules.participants.service import participant_service
+from app.shared.errors import ApiError
 from app.shared.pagination import page_meta, parse_list_args
 from app.shared.response import api_response
 from app.shared.validation import load
@@ -23,9 +27,14 @@ class ParticipantController:
     def __init__(self, service=participant_service):
         self.service = service
 
-    def _ticket(self, ticket):
+    def _decorate(self, ticket):
         ticket.queue_rank = self.service.waitlist_rank(ticket)
-        return ticket_schema.dump(ticket)
+        if ticket.status == "confirmed":
+            ticket.qr_token = self.service.qr_token(ticket)
+        return ticket
+
+    def _ticket(self, ticket):
+        return ticket_schema.dump(self._decorate(ticket))
 
     def join(self, event_id):
         ticket = self.service.join(g.user, event_id)
@@ -63,11 +72,24 @@ class ParticipantController:
         upcoming = {"upcoming": True, "past": False}.get(filters["when"])
         page = self.service.my_tickets(g.user, upcoming, filters["status"], params["page"], params["per_page"])
         for ticket in page.items:
-            ticket.queue_rank = self.service.waitlist_rank(ticket)
+            self._decorate(ticket)
         return api_response("success", "Your tickets", {
             "tickets": tickets_with_event_schema.dump(page.items),
             "pagination": page_meta(page),
         })
+
+    def check_in(self, event_id):
+        data = load(check_in_schema, request.get_json(silent=True))
+        if not data["token"] and not data["ticket_id"]:
+            raise ApiError("Scan a ticket or pick a guest", 422)
+        ticket, result = self.service.check_in(g.user, event_id, token=data["token"], ticket_id=data["ticket_id"])
+        message = {"checked_in": f"Welcome, {ticket.user_name}",
+                   "already_checked_in": f"{ticket.user_name} is already checked in"}[result]
+        return api_response("success", message, {"result": result, "guest": scan_guest_schema.dump(ticket)})
+
+    def door(self, event_id):
+        event, summary, recent = self.service.door_summary(g.user, event_id)
+        return api_response("success", "Check-in", {"summary": summary, "recent": scan_guests_schema.dump(recent)})
 
     def pay(self, ticket_id):
         ticket = self.service.fake_pay(g.user, ticket_id)

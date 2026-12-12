@@ -33,6 +33,9 @@ class Config:
     # until payment-service is wired up (step 5) a "pay" button confirms the seat straight away
     FAKE_PAYMENTS = os.getenv("FAKE_PAYMENTS", "false").lower() == "true"
 
+    APP_URL = os.getenv("APP_URL", "http://localhost:5173")  # links in emails and calendar files
+    CHECK_IN_OPENS_HOURS = int(os.getenv("CHECK_IN_OPENS_HOURS", "3"))  # door opens this long before the start
+
     # --- email (sent by the Celery worker) ---
     MAIL_SERVER = os.getenv("MAIL_SERVER", "")
     MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
@@ -49,6 +52,7 @@ class Config:
         "beat_schedule": {
             "release-expired-holds": {"task": "tickets.release_expired_holds", "schedule": 60.0},
             "complete-past-events": {"task": "events.complete_past", "schedule": 900.0},
+            "send-reminders": {"task": "tickets.send_reminders", "schedule": 300.0},
         },
     }
 

@@ -15,6 +15,26 @@ class ParticipantRepository:
     def get(self, participant_id):
         return db.session.get(Participant, participant_id)
 
+    def get_for_update(self, participant_id):
+        return db.session.query(Participant).filter(Participant.id == participant_id).with_for_update().first()
+
+    def checked_in_count(self, event_id):
+        return (db.session.query(func.count(Participant.id))
+                .filter(Participant.event_id == event_id, Participant.checked_in_at.isnot(None)).scalar())
+
+    def recent_check_ins(self, event_id, limit):
+        return (db.session.query(Participant)
+                .filter(Participant.event_id == event_id, Participant.checked_in_at.isnot(None))
+                .order_by(desc(Participant.checked_in_at)).limit(limit).all())
+
+    def due_reminders(self, now, window_start, window_end, sent_column):
+        """Confirmed tickets for live events starting in (window_start, window_end] that haven't had this reminder."""
+        return (db.session.query(Participant).join(Event, Event.id == Participant.event_id)
+                .filter(Participant.status == TicketStatus.CONFIRMED, sent_column.is_(None),
+                        Event.status == "approved", Event.deleted_at.is_(None),
+                        Event.starts_at > now + window_start, Event.starts_at <= now + window_end)
+                .with_for_update(of=Participant).all())
+
     def active_for(self, event_id, user_id):
         return (db.session.query(Participant)
                 .filter(Participant.event_id == event_id, Participant.user_id == user_id,
