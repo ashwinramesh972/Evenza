@@ -7,6 +7,7 @@ import { errorMessage } from "../../../services/api";
 import PasswordField from "../../../shared/components/PasswordField";
 import { homePathFor } from "../../../shared/utils/roles";
 import { collectErrors, required, validateEmail } from "../../../shared/utils/validation";
+import AppealDialog from "../components/AppealDialog";
 import AuthLayout from "../components/AuthLayout";
 
 export default function LoginPage() {
@@ -18,6 +19,8 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [banned, setBanned] = useState(false);
+  const [appealing, setAppealing] = useState(false);
 
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
@@ -29,6 +32,7 @@ export default function LoginPage() {
     });
     setErrors(found);
     setFormError("");
+    setBanned(false);
     if (Object.keys(found).length) return;
 
     setSubmitting(true);
@@ -37,6 +41,7 @@ export default function LoginPage() {
       navigate(location.state?.from || homePathFor(user), { replace: true });
     } catch (err) {
       const reason = err.response?.data?.data?.reason;
+      setBanned(err.response?.status === 403);
       setFormError(reason ? `${errorMessage(err)}. Reason: ${reason}` : errorMessage(err));
     } finally {
       setSubmitting(false);
@@ -47,7 +52,11 @@ export default function LoginPage() {
     <AuthLayout title="Log in" subtitle="Welcome back. Your events are waiting.">
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Stack spacing={2.5}>
-          {formError && <Alert severity="error">{formError}</Alert>}
+          {formError && (
+            <Alert severity="error" action={banned && <Button color="inherit" size="small" onClick={() => setAppealing(true)}>Appeal</Button>}>
+              {formError}
+            </Alert>
+          )}
           <TextField
             label="Email"
             type="email"
@@ -80,6 +89,7 @@ export default function LoginPage() {
           </Typography>
         </Stack>
       </Box>
+      {banned && <AppealDialog open={appealing} onClose={() => setAppealing(false)} email={form.email} password={form.password} />}
     </AuthLayout>
   );
 }

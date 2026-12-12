@@ -6,6 +6,7 @@ import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import ExploreOutlined from "@mui/icons-material/ExploreOutlined";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import ForumOutlined from "@mui/icons-material/ForumOutlined";
+import GavelOutlined from "@mui/icons-material/GavelOutlined";
 import GridViewOutlined from "@mui/icons-material/GridViewOutlined";
 import GroupOutlined from "@mui/icons-material/GroupOutlined";
 import InsightsOutlined from "@mui/icons-material/InsightsOutlined";
@@ -55,6 +56,7 @@ function navFor(user) {
       { section: "Manage", items: [
         { to: "/admin/users", label: "Users", icon: <GroupOutlined /> },
         { to: "/admin/host-flags", label: "Flagged hosts", icon: <FlagOutlined /> },
+        { to: "/admin/appeals", label: "Appeals", icon: <GavelOutlined /> },
       ] },
     ];
   }

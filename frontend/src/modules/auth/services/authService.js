@@ -71,3 +71,15 @@ export const unbanUser = async (id) => mapUser((await post(`/auth/users/${id}/un
 
 export const setUserRoles = async (id, roles) =>
   mapUser((await put(`/auth/users/${id}/roles`, { roles })).data);
+
+// --- ban appeals (no login: banned users can't log in, so email + password prove who it is) ---
+const mapAppeal = (a) => a && ({
+  id: a.id, status: a.status, message: a.message, adminNote: a.admin_note ?? null,
+  createdAt: a.created_at, decidedAt: a.decided_at ?? null,
+});
+export const appealStatus = async ({ email, password }) => {
+  const { data } = await post("/auth/appeals/status", { email, password });
+  return { banReason: data.ban_reason, appeal: mapAppeal(data.appeal) };
+};
+export const submitAppeal = async ({ email, password, message }) =>
+  mapAppeal((await post("/auth/appeals", { email, password, message })).data);
