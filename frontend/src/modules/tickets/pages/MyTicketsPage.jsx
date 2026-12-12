@@ -1,17 +1,20 @@
 import ConfirmationNumberOutlined from "@mui/icons-material/ConfirmationNumberOutlined";
-import { Box, Card, Pagination, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import QrCode2 from "@mui/icons-material/QrCode2";
+import { Box, Card, IconButton, Pagination, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
+import { useAuth } from "../../../context/useAuth";
 import EmptyState from "../../../shared/components/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import { brand } from "../../../theme";
 import { formatPrice, formatWhen } from "../../events/data/eventOptions";
 import { HoldCountdown, TicketStatusPill } from "../components/TicketBits";
+import TicketQrDialog from "../components/TicketQrDialog";
 import { myTickets } from "../services/ticketsService";
 
-function TicketRow({ ticket }) {
+function TicketRow({ ticket, onShow }) {
   const { event } = ticket;
   const date = new Date(event.startsAt);
   return (
@@ -32,6 +35,11 @@ function TicketRow({ ticket }) {
         {ticket.refundDue && <Typography variant="body2" color="text.secondary">Event cancelled — full refund on its way</Typography>}
       </Box>
       <TicketStatusPill status={ticket.status} position={ticket.waitlistPosition} />
+      {ticket.qrToken && !ticket.checkedInAt && (
+        <IconButton aria-label={`Show ticket for ${event.title}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onShow(ticket); }}>
+          <QrCode2 />
+        </IconButton>
+      )}
     </Card>
   );
 }
@@ -39,6 +47,8 @@ function TicketRow({ ticket }) {
 export default function MyTicketsPage() {
   const [when, setWhen] = useState("upcoming");
   const [page, setPage] = useState(1);
+  const [shown, setShown] = useState(null);
+  const { user } = useAuth();
   const query = useQuery({
     queryKey: ["my-tickets", { when, page }],
     queryFn: () => myTickets({ when, page, perPage: 20 }),
@@ -59,13 +69,14 @@ export default function MyTicketsPage() {
 
       <Box sx={{ display: "grid", gap: 1.5 }}>
         {query.isLoading && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} variant="rounded" height={84} sx={{ borderRadius: "20px" }} />)}
-        {tickets.map((t) => <TicketRow key={t.id} ticket={t} />)}
+        {tickets.map((t) => <TicketRow key={t.id} ticket={t} onShow={setShown} />)}
       </Box>
       {!query.isLoading && tickets.length === 0 && (
         <Card><EmptyState icon={<ConfirmationNumberOutlined />} title={when === "past" ? "No past events yet" : "No tickets yet"}>
           Find something to go to on the Browse events page.
         </EmptyState></Card>
       )}
+      <TicketQrDialog open={!!shown} onClose={() => setShown(null)} ticket={shown} event={shown?.event} holder={user?.fullName} />
       {pages > 1 && <Pagination sx={{ mt: 3, display: "flex", justifyContent: "center" }} count={pages} page={page} onChange={(_e, p) => setPage(p)} />}
     </>
   );

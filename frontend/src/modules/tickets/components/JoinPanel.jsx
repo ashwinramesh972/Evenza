@@ -1,3 +1,4 @@
+import QrCode2 from "@mui/icons-material/QrCode2";
 import {
   Box,
   Button,
@@ -21,6 +22,7 @@ import SegmentedProgress from "../../../shared/components/ui/SegmentedProgress";
 import { formatPrice } from "../../events/data/eventOptions";
 import { getAvailability, joinEvent, leaveEvent, payTicket } from "../services/ticketsService";
 import { HoldCountdown, TicketStatusPill } from "./TicketBits";
+import TicketQrDialog from "./TicketQrDialog";
 
 function SeatsBar({ availability }) {
   const { capacity, taken } = availability;
@@ -39,6 +41,7 @@ export default function JoinPanel({ event }) {
   const queryClient = useQueryClient();
   const [leaving, setLeaving] = useState(false);
   const [reason, setReason] = useState("");
+  const [showTicket, setShowTicket] = useState(false);
   const isHost = user && String(user.id) === String(event.creatorId);
 
   const query = useQuery({ queryKey: ["availability", event.id], queryFn: () => getAvailability(event.id) });
@@ -75,7 +78,16 @@ export default function JoinPanel({ event }) {
   if (isHost) {
     body = <Typography variant="body2" color="text.secondary">You're hosting this event.</Typography>;
   } else if (myTicket?.status === "confirmed") {
-    body = <Typography variant="body2" color="text.secondary">You're going. We'll email you if anything changes.</Typography>;
+    body = (
+      <Box sx={{ display: "grid", gap: 1.5 }}>
+        <Typography variant="body2" color="text.secondary">
+          {myTicket.checkedInAt ? "You're checked in. Enjoy!" : "You're going. We'll remind you the day before and an hour before."}
+        </Typography>
+        {!myTicket.checkedInAt && (
+          <Button variant="contained" startIcon={<QrCode2 />} onClick={() => setShowTicket(true)}>Show ticket</Button>
+        )}
+      </Box>
+    );
   } else if (myTicket?.status === "pending_payment") {
     body = (
       <Box sx={{ display: "grid", gap: 1 }}>
@@ -118,6 +130,8 @@ export default function JoinPanel({ event }) {
           </Button>
         )}
       </Box>
+
+      <TicketQrDialog open={showTicket} onClose={() => setShowTicket(false)} ticket={myTicket} event={event} holder={user?.fullName} />
 
       <Dialog open={leaving} onClose={() => setLeaving(false)} maxWidth="xs" fullWidth>
         <DialogTitle>{myTicket?.status === "waitlisted" ? "Leave the waitlist?" : "Give up your seat?"}</DialogTitle>
