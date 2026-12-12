@@ -38,7 +38,7 @@ function EventCard({ event }) {
         transition: "background-color .15s", "&:hover": { bgcolor: "ev.sunken" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
         <Box sx={{ textAlign: "center", minWidth: 48, py: 0.75, borderRadius: "12px", bgcolor: "ev.orangeTint" }}>
-          <Typography variant="caption" sx={{ color: brand.orange700, display: "block", textTransform: "uppercase" }}>
+          <Typography variant="caption" sx={{ color: brand.orange700, display: "block" }}>
             {date.toLocaleDateString(undefined, { month: "short" })}
           </Typography>
           <Typography sx={{ fontSize: 20, fontWeight: 600, color: "ev.ink", lineHeight: 1 }}>{date.getDate()}</Typography>

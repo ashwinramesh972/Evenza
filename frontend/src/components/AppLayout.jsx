@@ -126,7 +126,7 @@ function NavItem({ item, onNavigate }) {
   return (
     <Box component={NavLink} to={item.to} end={item.end} onClick={onNavigate}
       sx={{ ...base, "&:hover": { bgcolor: "ev.sunken" },
-        "&.active": { bgcolor: "ev.blueTint", color: brand.blue600, fontWeight: 500, "& svg": { color: brand.blue600 } } }}>
+        "&.active": { bgcolor: "ev.sunken", color: "ev.ink", fontWeight: 500, boxShadow: "inset 0 0 0 1px var(--mui-palette-ev-border)", "& svg": { color: "ev.ink" } } }}>
       {item.icon}
       <Box sx={{ flex: 1 }}>{item.label}</Box>
       {item.count ? (

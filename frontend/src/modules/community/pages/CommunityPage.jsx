@@ -26,7 +26,7 @@ function Composer() {
 
   return (
     <Card component="form" onSubmit={(e) => { e.preventDefault(); submit.mutate(); }} sx={{ p: 2.5, display: "grid", gap: 1.5 }}>
-      <TextField multiline minRows={2} placeholder="Share something — plans, photos from last night, questions for hosts…"
+      <TextField multiline minRows={2} placeholder="Share plans or ask who's going"
         value={body} onChange={(e) => setBody(e.target.value)} slotProps={{ htmlInput: { maxLength: 500, "aria-label": "New post" } }}
         helperText={body.length > 400 ? `${body.length}/500` : " "} />
       <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", flexWrap: "wrap" }}>
@@ -48,7 +48,7 @@ export default function CommunityPage() {
 
   return (
     <Box sx={{ maxWidth: 720 }}>
-      <PageHeader title="Community" subtitle="What people are planning, asking and sharing." />
+      <PageHeader title="Community" subtitle="What people are planning, asking and sharing" />
       <Box sx={{ display: "grid", gap: 2 }}>
         <Composer />
         {query.isLoading && [0, 1].map((i) => <Skeleton key={i} variant="rounded" height={140} sx={{ borderRadius: "20px" }} />)}

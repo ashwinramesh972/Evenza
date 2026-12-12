@@ -7,12 +7,10 @@ import { Box, Button, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
 
-import { useAuth } from "../../../context/useAuth";
 import EmptyState from "../../../shared/components/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import SectionCard, { CardAction } from "../../../shared/components/ui/SectionCard";
 import StatCard from "../../../shared/components/ui/StatCard";
-import { greeting } from "../../../shared/utils/greeting";
 import { mySummary } from "../../events/services/eventsService";
 import { brand } from "../../../theme";
 
@@ -24,7 +22,6 @@ const STEPS = [
 ];
 
 export default function CreatorHome() {
-  const { user } = useAuth();
   const summary = useQuery({ queryKey: ["my-events", "summary"], queryFn: mySummary });
   const c = summary.data ?? {};
   const hosted = Object.values(c).reduce((s, n) => s + n, 0);
@@ -32,8 +29,8 @@ export default function CreatorHome() {
   return (
     <>
       <PageHeader
-        greeting
-        title={greeting(user.fullName)}
+        large
+        title="Overview"
         subtitle={hosted ? `${c.approved ?? 0} live, ${c.pending ?? 0} in review, ${c.draft ?? 0} drafts.` : "You haven't hosted anything yet. Here's how it works."}
         actions={<Button variant="contained" startIcon={<Add />} component={RouterLink} to="/host/events/new">New event</Button>}
       />

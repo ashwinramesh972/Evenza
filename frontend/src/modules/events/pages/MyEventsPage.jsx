@@ -56,7 +56,7 @@ export default function MyEventsPage() {
 
   return (
     <>
-      <PageHeader title="My events" subtitle="Drafts, events in review and everything you've hosted."
+      <PageHeader title="My events" subtitle="Drafts, events in review and everything you've hosted"
         actions={<Button variant="contained" startIcon={<Add />} component={RouterLink} to="/host/events/new">New event</Button>} />
       <DataTable
         tableKey="my-events"

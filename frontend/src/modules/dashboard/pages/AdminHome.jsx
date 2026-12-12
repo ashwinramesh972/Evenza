@@ -6,21 +6,18 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
-import { useAuth } from "../../../context/useAuth";
 import PageHeader from "../../../shared/components/PageHeader";
 import Gauge from "../../../shared/components/ui/Gauge";
 import HighlightCard from "../../../shared/components/ui/HighlightCard";
 import SectionCard, { CardAction } from "../../../shared/components/ui/SectionCard";
 import StatCard from "../../../shared/components/ui/StatCard";
 import TrendChart from "../../../shared/components/ui/TrendChart";
-import { greeting } from "../../../shared/utils/greeting";
 import { countByDay, DAY_MS } from "../../../shared/utils/stats";
 import { GAUGE_COLORS } from "../../../theme";
 import { listAppeals } from "../../admin/services/appealsService";
 import { listUsers } from "../../auth/services/authService";
 
 export default function AdminHome() {
-  const { user } = useAuth();
   // small platform for now: one page of up to 100 users is enough for these numbers
   const usersQuery = useQuery({ queryKey: ["users", "overview"], queryFn: () => listUsers({ perPage: 100 }) });
   const appealsQuery = useQuery({ queryKey: ["appeals", "open-count"], queryFn: () => listAppeals({ status: "open", perPage: 1 }) });
@@ -44,12 +41,12 @@ export default function AdminHome() {
 
   return (
     <>
-      <PageHeader greeting title={greeting(user.fullName)}
+      <PageHeader large title="Overview"
         subtitle={loading ? "Loading the latest numbers…" : `${total} people on Evenza. ${stats.newThisWeek} joined this week.`} />
 
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { sm: "repeat(3, 1fr)" }, mb: 2 }}>
         <StatCard label="Registered users" value={total} sub={`${stats.hosts} hosts · ${stats.joiners} attendees`} icon={<GroupOutlined />}
-          bars={stats.series.slice(-5).map((d) => d.value + 1)} loading={loading} />
+          loading={loading} />
         <StatCard label="New this week" value={stats.newThisWeek} sub="sign-ups in the last 7 days" icon={<PersonAddAltOutlined />} loading={loading} />
         <StatCard label="Banned" value={stats.banned} icon={<BlockOutlined />} attention={openAppeals > 0} loading={loading}
           sub={openAppeals ? <Link component={RouterLink} to="/admin/appeals">{openAppeals} {openAppeals === 1 ? "appeal" : "appeals"} waiting</Link>

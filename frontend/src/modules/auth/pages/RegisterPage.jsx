@@ -67,7 +67,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthLayout title="Create your account" subtitle="It takes less than a minute.">
+    <AuthLayout title="Create your account" subtitle="It takes less than a minute">
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Stack spacing={2.5}>
           {formError && <Alert severity="error">{formError}</Alert>}

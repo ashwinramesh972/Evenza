@@ -1,16 +1,16 @@
 import { Box, Typography } from "@mui/material";
 
 /**
- * Page header. `greeting` uses the large display style (dashboards);
+ * Page header. `large` uses the display style (dashboard overviews);
  * otherwise a normal page title. `filters` sit on a row below; `actions` on the right.
  */
-export default function PageHeader({ title, subtitle, actions, filters, greeting = false }) {
+export default function PageHeader({ title, subtitle, actions, filters, large = false }) {
   return (
     <Box sx={{ mb: 3 }}>
       <Box sx={{ display: "flex", alignItems: { md: "flex-start" }, justifyContent: "space-between", gap: 2,
         flexDirection: { xs: "column", md: "row" } }}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant={greeting ? "display" : "h1"} component="h1" sx={{ color: "ev.ink", fontSize: greeting ? { xs: "2rem", md: "2.5rem" } : undefined }}>
+          <Typography variant={large ? "display" : "h1"} component="h1" sx={{ color: "ev.ink", fontSize: large ? { xs: "2rem", md: "2.5rem" } : undefined }}>
             {title}
           </Typography>
           {subtitle && <Typography color="text.secondary" sx={{ mt: 0.75, fontSize: 15 }}>{subtitle}</Typography>}

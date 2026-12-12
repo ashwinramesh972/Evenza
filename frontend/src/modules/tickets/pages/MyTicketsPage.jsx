@@ -21,7 +21,7 @@ function TicketRow({ ticket, onShow }) {
     <Card component={RouterLink} to={`/events/${event.id}`}
       sx={{ p: 2, display: "flex", gap: 2, alignItems: "center", textDecoration: "none", "&:hover": { bgcolor: "ev.sunken" } }}>
       <Box sx={{ textAlign: "center", minWidth: 48, py: 0.75, borderRadius: "12px", bgcolor: "ev.orangeTint" }}>
-        <Typography variant="caption" sx={{ color: brand.orange700, display: "block", textTransform: "uppercase" }}>
+        <Typography variant="caption" sx={{ color: brand.orange700, display: "block" }}>
           {date.toLocaleDateString(undefined, { month: "short" })}
         </Typography>
         <Typography sx={{ fontSize: 20, fontWeight: 600, color: "ev.ink", lineHeight: 1 }}>{date.getDate()}</Typography>
@@ -59,7 +59,7 @@ export default function MyTicketsPage() {
 
   return (
     <>
-      <PageHeader title="My tickets" subtitle="Events you're going to, waiting for, or have been to." />
+      <PageHeader title="My tickets" subtitle="Events you're going to, waiting for, or have been to" />
       <ToggleButtonGroup exclusive size="small" value={when} onChange={(_e, v) => { if (v) { setWhen(v); setPage(1); } }}
         sx={{ mb: 2 }} aria-label="Which tickets">
         <ToggleButton value="upcoming">Upcoming</ToggleButton>
