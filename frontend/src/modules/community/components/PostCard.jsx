@@ -62,14 +62,16 @@ export default function PostCard({ post }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
   const [showComments, setShowComments] = useState(false);
-  const [like, setLikeState] = useState({ liked: post.liked, likes: post.likes });
+  // the feed's numbers, unless this card has a newer answer from its own like / unlike
+  const [likeOverride, setLikeOverride] = useState(null);
+  const like = likeOverride ?? { liked: post.liked, likes: post.likes };
   const mine = user && post.userId === String(user.id);
 
   const toggle = useMutation({
     mutationFn: (next) => setLike(post.id, next),
-    onMutate: (next) => setLikeState((s) => ({ liked: next, likes: s.likes + (next ? 1 : -1) })), // instant, then the server's number
-    onSuccess: (d) => setLikeState({ liked: d.liked, likes: d.likes }),
-    onError: (err) => { setLikeState({ liked: post.liked, likes: post.likes }); toast.error(errorMessage(err)); },
+    onMutate: (next) => setLikeOverride({ liked: next, likes: like.likes + (next ? 1 : -1) }), // instant, then the server's number
+    onSuccess: (d) => setLikeOverride({ liked: d.liked, likes: d.likes }),
+    onError: (err) => { setLikeOverride(null); toast.error(errorMessage(err)); },
   });
   const save = useMutation({ mutationFn: () => editPost(post.id, draft.trim()),
     onSuccess: () => { setEditing(false); queryClient.invalidateQueries({ queryKey: ["feed"] }); },
