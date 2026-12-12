@@ -71,12 +71,21 @@ export default function JoinPanel({ event }) {
 
   const { availability, myTicket } = query.data;
   const started = new Date(event.startsAt) <= new Date();
+  // the door stays open while it's on, so the ticket is still shown after the start
+  const endsAt = event.endsAt ? new Date(event.endsAt) : new Date(new Date(event.startsAt).getTime() + 12 * 3600000);
+  const ended = event.status === "completed" || endsAt <= new Date();
   const live = event.status === "approved" && !started;
   const full = availability.left === 0;
 
   let body;
   if (isHost) {
     body = <Typography variant="body2" color="text.secondary">You're hosting this event.</Typography>;
+  } else if (myTicket?.status === "confirmed" && ended) {
+    body = (
+      <Typography variant="body2" color="text.secondary">
+        {myTicket.checkedInAt ? "You went — thanks for coming. Leave a review below." : "This event has ended."}
+      </Typography>
+    );
   } else if (myTicket?.status === "confirmed") {
     body = (
       <Box sx={{ display: "grid", gap: 1.5 }}>
