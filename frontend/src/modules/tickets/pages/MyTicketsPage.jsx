@@ -12,7 +12,7 @@ import { brand } from "../../../theme";
 import { formatPrice, formatWhen } from "../../events/data/eventOptions";
 import { HoldCountdown, TicketStatusPill } from "../components/TicketBits";
 import TicketQrDialog from "../components/TicketQrDialog";
-import { myTickets } from "../services/ticketsService";
+import { ACTIVE_TICKETS, myTickets } from "../services/ticketsService";
 
 function TicketRow({ ticket, onShow }) {
   const { event } = ticket;
@@ -51,7 +51,7 @@ export default function MyTicketsPage() {
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ["my-tickets", { when, page }],
-    queryFn: () => myTickets({ when, page, perPage: 20 }),
+    queryFn: () => myTickets({ when, page, perPage: 20, status: when === "upcoming" ? ACTIVE_TICKETS : undefined }),
     placeholderData: keepPreviousData,
   });
   const tickets = query.data?.tickets ?? [];
