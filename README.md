@@ -67,18 +67,27 @@ Create an admin account:
 docker compose exec auth flask --app wsgi create-admin
 ```
 
-**Demo data** — so the app isn't empty: 14 people, 16 events around Kerala (live, paid, private, full
-with a waitlist, in review, a draft, finished with reviews, cancelled), tickets, check-ins, posts and
-notifications.
+**Demo data** — so the app isn't empty, with every kind of user. Create the demo admin first (so the seed can
+ban two users and file an appeal), then seed:
 
 ```bash
+docker compose exec auth flask --app wsgi create-admin --email admin@demo.evenza.dev --name "Asha Admin" --password Evenza@2026
 docker compose exec backend flask --app wsgi seed-demo           # add it (safe to run twice)
 docker compose exec backend flask --app wsgi seed-demo --reset   # remove it again
 ```
 
-Every demo account is `<name>@demo.evenza.dev` with password `Evenza@2026` — hosts `maya`, `rahul`,
-`anjali`, `joseph`; attendees `neha`, `arjun`, `sara`, `vivek`, `fathima`, `kiran`, `divya`, `aditya`,
-`meera`, `rohan`. The admin queue has two events waiting, so create an admin (above) to see it.
+Password `Evenza@2026` for every account (`<name>@demo.evenza.dev`):
+
+| Who | Log in as | What you'll see |
+|---|---|---|
+| Admin | `admin` | Approval queue with 2 events, users list, 2 banned users, 1 appeal |
+| Host | `maya`, `rahul`, `anjali`, `joseph` | Live, full, private, draft, finished and cancelled events with guests |
+| Attendee | `neha`, `arjun`, `sara`, `vivek`, `fathima`, `kiran`, `divya`, `aditya`, `meera`, `rohan` | Tickets, waitlist spots, past events to review, community feed, notifications |
+| New host | `nikhil` | A host with no events yet (empty states) |
+| Newcomer | `lakshmi` | An attendee with no tickets yet |
+| Banned | `sameer` (has appealed), `deals` | The banned message at login and the appeal flow |
+
+16 events around Kerala, tickets, check-ins, reviews, posts, likes, comments and notifications come with it.
 
 Evenza roles: `joiner` (attends events), `creator` (hosts events), `admin`. Premium is a paid plan
 handled by payments, not a role.

@@ -27,7 +27,9 @@ def seed_demo(reset):
             click.echo(f"demo data removed ({removed} events). The demo accounts still exist in auth-service.")
             return
         if demo_seed.seed(click.echo):
-            click.echo(f"demo data ready. Log in as maya@{demo_seed.DOMAIN} (host) or neha@{demo_seed.DOMAIN} "
-                       f"(attendee), password {demo_seed.PASSWORD}")
+            d = demo_seed.DOMAIN
+            click.echo(f"demo data ready (password {demo_seed.PASSWORD} for everyone):\n"
+                       f"  admin      admin@{d}\n  host       maya@{d}\n  attendee   neha@{d}\n"
+                       f"  new host   nikhil@{d}\n  newcomer   lakshmi@{d}\n  banned     sameer@{d}")
     except demo_seed.AuthError as err:
         raise click.ClickException(str(err)) from err
