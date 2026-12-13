@@ -98,6 +98,19 @@ POSTS = [
     ("sara", "Photos from the Night Sky evening are up on my profile. Saturn was unreal.", None),
     ("divya", "Does anyone know a good place for coffee near Kashi before the show?", None),
 ]
+# people who show the other sides of the app (no events, no tickets, banned)
+ADMIN = ("admin", "Asha Admin")
+NEWCOMERS = [  # key, name, city, role — signed up, haven't done anything yet (empty states)
+    ("nikhil", "Nikhil Raj", "Kochi", "creator"),
+    ("lakshmi", "Lakshmi Menon", "Palakkad", "joiner"),
+]
+BANNED = [  # key, name, city, ban reason, appeal message (None = no appeal)
+    ("sameer", "Sameer Khan", "Kochi", "Abusive comments on two events",
+     "I'm sorry about the comments on the jazz night thread. I was angry about a refund and took it out on people. "
+     "It won't happen again."),
+    ("deals", "Quick Deals Kerala", "Kochi", "Posting spam links in the community feed", None),
+]
+
 COMMENTS = ["I can give you a lift, message me", "Just yourself honestly", "Same here",
             "Totally doable, it's mostly the jeep", "Try Loafers Corner", "Count me in", "Saw them, beautiful"]
 
@@ -111,9 +124,12 @@ def _auth_base():
     return current_app.config["AUTH_JWKS_URL"].split("/.well-known")[0].rstrip("/")
 
 
-def _post(path, body):
-    req = urllib.request.Request(f"{_auth_base()}{path}", data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json"})
+def _post(path, body, token=None, method="POST"):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(f"{_auth_base()}{path}", data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=15) as res:
             return res.status, json.loads(res.read())
@@ -123,16 +139,44 @@ def _post(path, body):
         raise AuthError(f"can't reach auth-service at {_auth_base()} ({err})") from err
 
 
-def _account(key, name, role):
+def _admin_token():
+    """Logs in as the demo admin (made with auth-service's create-admin). None if there isn't one."""
+    status, body = _post("/login", {"email": f"{ADMIN[0]}@{DOMAIN}", "password": PASSWORD})
+    if status != 200 or "admin" not in (body["data"]["user"].get("roles") or []):
+        return None
+    return body["data"]["access_token"]
+
+
+def _find(email, admin):
+    """A banned user can't log in, so the admin looks them up instead."""
+    if not admin:
+        return None
+    status, body = _post(f"/users?search={email}", None, token=admin, method="GET")
+    users = (body.get("data") or {}).get("users") or [] if status == 200 else []
+    return next((u for u in users if u["email"] == email), None)
+
+
+def _account(key, name, role, admin=None):
     """Registers the demo user, or logs in if they already exist. Returns (id, name, email, joined_at)."""
     email = f"{key}@{DOMAIN}"
     status, body = _post("/register", {"email": email, "full_name": name, "password": PASSWORD, "role": role})
     if status not in (200, 201):
         status, body = _post("/login", {"email": email, "password": PASSWORD})
-    if status != 200 and status != 201:
+    user = body["data"]["user"] if status in (200, 201) else _find(email, admin)
+    if not user:
         raise AuthError(f"{email}: {body.get('message', status)}")
-    user = body["data"]["user"]
     return uuid.UUID(user["id"]), user["full_name"], email, user.get("created_at")
+
+
+def _ban_and_appeal(people, admin, echo):
+    if not admin:
+        echo(f"  no admin yet, so nobody is banned. Create {ADMIN[0]}@{DOMAIN} (see the README) and run this again")
+        return
+    for key, _name, _city, reason, appeal in BANNED:
+        _post(f"/users/{people[key][0]}/ban", {"reason": reason}, token=admin)  # already banned is fine
+        if appeal:  # one open appeal at a time, so a second run changes nothing
+            _post("/appeals", {"email": people[key][2], "password": PASSWORD, "message": appeal})
+    echo(f"  {len(BANNED)} users banned, 1 appeal waiting for the admin")
 
 
 def _code():
@@ -141,11 +185,14 @@ def _code():
 
 def reset(echo):
     """Removes everything the demo seed created in Evenza (the auth accounts stay — log in or re-seed with them)."""
-    ids = []
-    for key in [h[0] for h in HOSTS] + [g[0] for g in GUESTS]:
-        status, body = _post("/login", {"email": f"{key}@{DOMAIN}", "password": PASSWORD})
-        if status == 200:  # accounts that were never created have nothing to clean up
-            ids.append(uuid.UUID(body["data"]["user"]["id"]))
+    admin, ids = _admin_token(), []
+    keys = [h[0] for h in HOSTS] + [g[0] for g in GUESTS] + [n[0] for n in NEWCOMERS] + [b[0] for b in BANNED]
+    for key in keys:
+        email = f"{key}@{DOMAIN}"
+        status, body = _post("/login", {"email": email, "password": PASSWORD})
+        user = body["data"]["user"] if status == 200 else _find(email, admin)
+        if user:  # accounts that were never created have nothing to clean up
+            ids.append(uuid.UUID(user["id"]))
     if not ids:
         return 0
     q = db.session.query
@@ -170,15 +217,21 @@ def seed(echo):
     rnd = random.Random(2026)  # same data every time
     now = utcnow()
 
+    admin = _admin_token()
     people = {}
     for key, name, city, bio in HOSTS:
-        people[key] = (*_account(key, name, "creator"), city, bio)
+        people[key] = (*_account(key, name, "creator", admin), city, bio)
     for key, name, city in GUESTS:
-        people[key] = (*_account(key, name, "joiner"), city, None)
+        people[key] = (*_account(key, name, "joiner", admin), city, None)
+    for key, name, city, role in NEWCOMERS:
+        people[key] = (*_account(key, name, role, admin), city, None)
+    for key, name, city, *_ in BANNED:
+        people[key] = (*_account(key, name, "joiner", admin), city, None)
     echo(f"  {len(people)} accounts ready in auth-service")
 
     host_ids = [people[k][0] for k, *_ in HOSTS]
     if db.session.query(Event).filter(Event.creator_id.in_(host_ids)).first():
+        _ban_and_appeal(people, admin, echo)  # in case the admin was created after the first run
         echo("  demo events already exist — run with --reset first to start over")
         return False
 
@@ -187,6 +240,9 @@ def seed(echo):
         profile.display_name, profile.city, profile.bio = name, city, bio
         profile.member_since = now - timedelta(days=rnd.randint(40, 400))
         db.session.add(profile)
+    db.session.flush()
+    for key in [n[0] for n in NEWCOMERS]:  # joined yesterday
+        db.session.get(Profile, people[key][0]).member_since = now - timedelta(days=1)
 
     approval_service.seed_rules()
     guests = [k for k, *_ in GUESTS]
@@ -288,6 +344,17 @@ def seed(echo):
             c.created_at = p.created_at + timedelta(minutes=rnd.randint(5, 600))
             db.session.add(c)
 
+    # what got the banned users banned, so the admin has context
+    jazz = made["Fort Kochi Jazz Night"]
+    sameer, deals = people["sameer"], people["deals"]
+    ticket(jazz, "sameer", TicketStatus.CANCELLED).cancel_reason = "Left the event"
+    db.session.add(Post(user_id=deals[0], user_name=deals[1],
+                        body="Cheap phone deals!! DM for links, best prices in Kochi"))
+    neha_post = db.session.query(Post).filter_by(user_id=people["neha"][0]).first()
+    db.session.add(Comment(post_id=neha_post.id, user_id=sameer[0], user_name=sameer[1],
+                           body="Nobody cares, find your own ride"))
+
     db.session.commit()
+    _ban_and_appeal(people, admin, echo)
     echo(f"  {len(made)} events, {tickets_made} tickets, {len(POSTS)} posts, {notes} notifications")
     return True
