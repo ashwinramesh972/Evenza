@@ -67,6 +67,19 @@ Create an admin account:
 docker compose exec auth flask --app wsgi create-admin
 ```
 
+**Demo data** — so the app isn't empty: 14 people, 16 events around Kerala (live, paid, private, full
+with a waitlist, in review, a draft, finished with reviews, cancelled), tickets, check-ins, posts and
+notifications.
+
+```bash
+docker compose exec backend flask --app wsgi seed-demo           # add it (safe to run twice)
+docker compose exec backend flask --app wsgi seed-demo --reset   # remove it again
+```
+
+Every demo account is `<name>@demo.evenza.dev` with password `Evenza@2026` — hosts `maya`, `rahul`,
+`anjali`, `joseph`; attendees `neha`, `arjun`, `sara`, `vivek`, `fathima`, `kiran`, `divya`, `aditya`,
+`meera`, `rohan`. The admin queue has two events waiting, so create an admin (above) to see it.
+
 Evenza roles: `joiner` (attends events), `creator` (hosts events), `admin`. Premium is a paid plan
 handled by payments, not a role.
 

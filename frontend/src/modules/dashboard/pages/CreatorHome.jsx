@@ -21,6 +21,8 @@ const STEPS = [
   { title: "Share and fill seats", body: "Guests join or buy tickets. When it's full, new guests go on the waitlist." },
 ];
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default function CreatorHome() {
   const summary = useQuery({ queryKey: ["my-events", "summary"], queryFn: mySummary });
   const c = summary.data ?? {};
@@ -31,13 +33,13 @@ export default function CreatorHome() {
       <PageHeader
         large
         title="Overview"
-        subtitle={hosted ? `${c.approved ?? 0} live, ${c.pending ?? 0} in review, ${c.draft ?? 0} drafts.` : "You haven't hosted anything yet. Here's how it works."}
+        subtitle={hosted ? `${c.approved ?? 0} live, ${c.pending ?? 0} in review, ${plural(c.draft ?? 0, "draft")}` : "You haven't hosted anything yet. Here's how it works."}
         actions={<Button variant="contained" startIcon={<Add />} component={RouterLink} to="/host/events/new">New event</Button>}
       />
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { sm: "repeat(3, 1fr)" }, mb: 2 }}>
         <StatCard label="Live events" value={c.approved ?? 0} sub={`${c.completed ?? 0} completed`} icon={<CalendarMonthOutlined />} loading={summary.isLoading} />
         <StatCard label="In review" value={c.pending ?? 0} sub="checked by an admin" icon={<ConfirmationNumberOutlined />} loading={summary.isLoading} />
-        <StatCard label="Needs you" value={needsYou} sub={needsYou ? `${c.rejected ?? 0} need changes · ${c.draft ?? 0} drafts` : "all clear"}
+        <StatCard label="Needs you" value={needsYou} sub={needsYou ? `${c.rejected ?? 0} to fix · ${plural(c.draft ?? 0, "draft")}` : "all clear"}
           icon={<NotificationsNoneOutlined />} attention={needsYou > 0} loading={summary.isLoading} />
       </Box>
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "7fr 5fr" } }}>

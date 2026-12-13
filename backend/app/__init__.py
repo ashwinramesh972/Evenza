@@ -56,6 +56,7 @@ def register_blueprints(app):
 
 
 def register_cli(app):
-    from app.cli import seed_rules
+    from app.cli import seed_demo, seed_rules
 
     app.cli.add_command(seed_rules)
+    app.cli.add_command(seed_demo)
